@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Budapest • Sina & Mercedes</title>
+
+  <!-- iOS Home Screen / Web App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Budapest 2027" />
+  <meta name="theme-color" content="#f3ecfa" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter (Apple iOS-style clean sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Firebase Compat SDKs (App, Auth, Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    /* Luminous atmospheric pastel gradient background */
+    body {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(254, 215, 226, 0.78) 0%, transparent 46%),
+        radial-gradient(circle at 86% 12%, rgba(254, 235, 200, 0.72) 0%, transparent 44%),
+        radial-gradient(circle at 82% 84%, rgba(196, 224, 255, 0.82) 0%, transparent 48%),
+        radial-gradient(circle at 18% 82%, rgba(216, 245, 234, 0.72) 0%, transparent 46%),
+        linear-gradient(135deg, #f3ecfa 0%, #e7eefb 42%, #fbeee9 78%, #eaf6f2 100%);
+      background-attachment: fixed;
+      color: #1e1b38;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Inter", sans-serif;
+      letter-spacing: -0.015em;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, h4, .font-serif {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Inter", sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Fancy Twilight Weather Card */
+    .weather-twilight-card {
+      background:
+        radial-gradient(circle at 88% 15%, rgba(125, 211, 252, 0.32) 0%, transparent 45%),
+        radial-gradient(circle at 10% 90%, rgba(167, 139, 250, 0.28) 0%, transparent 50%),
+        linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4f46e5 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 24px 48px -16px rgba(30, 27, 75, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .weather-day-pill {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Flight Route & Plane Countdown Boarding Tracker */
+    .flight-tracker-card {
+      background:
+        radial-gradient(circle at 92% 20%, rgba(167, 139, 250, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 8% 85%, rgba(56, 189, 248, 0.2) 0%, transparent 48%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 243, 255, 0.84) 55%, rgba(235, 246, 255, 0.86) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 20px 44px -18px rgba(49, 46, 129, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .plane-glow {
+      box-shadow:
+        0 0 0 5px rgba(99, 102, 241, 0.16),
+        0 0 20px rgba(79, 70, 229, 0.45);
+      animation: planePulse 2.6s ease-in-out infinite;
+    }
+    @keyframes planePulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 5px rgba(99, 102, 241, 0.16),
+          0 0 18px rgba(79, 70, 229, 0.42);
+      }
+      50% {
+        box-shadow:
+          0 0 0 8px rgba(99, 102, 241, 0.08),
+          0 0 26px rgba(56, 189, 248, 0.55);
+      }
+    }
+
+    /* Frosted glass panels */
+    .frosted-panel {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 18px 40px -18px rgba(45, 42, 85, 0.14),
+        0 2px 6px rgba(45, 42, 85, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    }
+
+    /* Floating frosted translucent sidebar */
+    .frosted-sidebar {
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 20px 45px -16px rgba(55, 48, 107, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    }
+
+    /* Frosted status pill chips */
+    .frosted-pill {
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 8px 20px -10px rgba(45, 42, 85, 0.16);
+    }
+
+    /* Active nav pill with crisp white surface + dot indicator */
+    .nav-item {
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      color: #5b5675;
+    }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.54);
+      color: #272242;
+    }
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.96);
+      color: #272242;
+      font-weight: 600;
+      box-shadow: 0 6px 18px -6px rgba(45, 42, 85, 0.16);
+    }
+    .nav-item .active-dot {
+      opacity: 0;
+      transform: scale(0.4);
+      transition: all 0.2s ease;
+    }
+    .nav-item.active .active-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Cycling pastel gradients for cards */
+    .pastel-blush {
+      background: linear-gradient(135deg, rgba(255, 241, 238, 0.92) 0%, rgba(255, 206, 198, 0.78) 100%);
+      border: 1px solid rgba(255, 190, 180, 0.65);
+    }
+    .pastel-cream {
+      background: linear-gradient(135deg, rgba(255, 251, 235, 0.94) 0%, rgba(254, 235, 186, 0.8) 100%);
+      border: 1px solid rgba(250, 222, 160, 0.68);
+    }
+    .pastel-mint {
+      background: linear-gradient(135deg, rgba(235, 252, 240, 0.94) 0%, rgba(190, 239, 206, 0.8) 100%);
+      border: 1px solid rgba(162, 227, 184, 0.68);
+    }
+    .pastel-sky {
+      background: linear-gradient(135deg, rgba(237, 247, 255, 0.94) 0%, rgba(194, 226, 255, 0.8) 100%);
+      border: 1px solid rgba(168, 212, 252, 0.68);
+    }
+    .pastel-lavender {
+      background: linear-gradient(135deg, rgba(246, 240, 255, 0.94) 0%, rgba(221, 204, 255, 0.8) 100%);
+      border: 1px solid rgba(202, 180, 250, 0.68);
+    }
+    .pastel-peach {
+      background: linear-gradient(135deg, rgba(255, 243, 232, 0.94) 0%, rgba(255, 212, 178, 0.8) 100%);
+      border: 1px solid rgba(249, 194, 152, 0.68);
+    }
+    .pastel-teal {
+      background: linear-gradient(135deg, rgba(232, 252, 249, 0.94) 0%, rgba(182, 238, 230, 0.8) 100%);
+      border: 1px solid rgba(154, 224, 214, 0.68);
+    }
+
+    /* Boarding pass dashed divider */
+    .boarding-divider {
+      border-top: 2px dashed rgba(100, 95, 135, 0.22);
+    }
+
+    /* Smooth scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(71, 65, 110, 0.2); border-radius: 9999px; }
+
+    /* Dedicated full-bleed SVG background layers */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bg-layer.active {
+      opacity: 0.78;
+    }
+    .bg-layer svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Page section visibility & entrance animation */
+    .page-section {
+      display: none;
+    }
+    .page-section.active {
+      display: block;
+      animation: fadeInUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastIn 0.24s ease-out forwards;
+    }
+
+    /* Frosted Glass Auth Overlay */
+    #auth-overlay {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(254, 215, 226, 0.85) 0%, transparent 48%),
+        radial-gradient(circle at 82% 18%, rgba(196, 224, 255, 0.85) 0%, transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(216, 245, 234, 0.8) 0%, transparent 52%),
+        linear-gradient(135deg, #f3ecfa 0%, #e7eefb 50%, #fbeee9 100%);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden relative">
+
+  <!-- =====================================================================
+       FIREBASE EMAIL/PASSWORD LOGIN OVERLAY (BLOOM GLASSMORPHIC STYLE)
+       Automatically hidden when firebaseConfig.apiKey === "YOUR_API_KEY"
+       ===================================================================== -->
+  <div id="auth-overlay" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+    <div class="frosted-panel rounded-[32px] w-full max-w-sm p-7 sm:p-8 text-center space-y-6">
+      <div>
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center mx-auto mb-4 shadow-md">
+          <i data-lucide="compass" class="w-7 h-7"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-[#272242] tracking-tight">2027 Budapest</h2>
+        <p class="text-xs text-[#6e688a] mt-1 font-medium">Sign in to access Sina & Mercedes's planner</p>
+      </div>
+
+      <form id="auth-form" class="space-y-3.5 text-left">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#6e688a] mb-1.5">Email</label>
+          <input id="auth-email" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full px-4 py-3 rounded-2xl bg-white/85 border border-white text-sm text-[#272242] placeholder:text-[#9c96b3] focus:outline-none focus:ring-2 focus:ring-indigo-300 shadow-inner transition" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#6e688a] mb-1.5">Password</label>
+          <input id="auth-password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl bg-white/85 border border-white text-sm text-[#272242] placeholder:text-[#9c96b3] focus:outline-none focus:ring-2 focus:ring-indigo-300 shadow-inner transition" />
+        </div>
+        <p id="auth-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50/90 border border-rose-200 px-3.5 py-2.5 rounded-xl"></p>
+        <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-[#272242] hover:bg-[#3a335f] text-white text-sm font-semibold shadow-md transition active:scale-[0.98] mt-1">
+          Sign In
+        </button>
+      </form>
+      <p class="text-[11px] text-[#7c7696]">Protected by Firebase Authentication & Cloud Firestore</p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DEDICATED ATMOSPHERIC SVG BACKGROUND ILLUSTRATIONS (ONE PER TAB)
+       ===================================================================== -->
+
+  <!-- 1. Trip Dashboard: Calm Static Panoramic Budapest Skyline -->
+  <div id="bg-trip" class="bg-layer active" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bpSun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff7e2" stop-opacity="0.95"/>
+          <stop offset="55%" stop-color="#fde4cf" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#fde4cf" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bpHillsBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d8ccf2" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#c6d8f7" stop-opacity="0.35"/>
+        </linearGradient>
+        <linearGradient id="bpDanube" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#c2e0fb" stop-opacity="0.45"/>
+          <stop offset="50%" stop-color="#d7ecff" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#cbe7e0" stop-opacity="0.45"/>
+        </linearGradient>
+      </defs>
+      <circle cx="1060" cy="240" r="190" fill="url(#bpSun)" />
+      <circle cx="1060" cy="240" r="68" fill="#fffaf0" fill-opacity="0.72" />
+      <path d="M180 210c0-26 24-44 52-40 12-26 42-38 72-28 24-28 72-26 94 4 28 2 48 22 48 48 0 18-14 34-34 36H212c-18 0-32-8-32-20z" fill="#ffffff" fill-opacity="0.55"/>
+      <path d="M880 155c0-18 18-32 40-28 10-20 34-28 56-20 20-20 56-18 72 4 20 2 34 16 34 34 0 14-10 24-26 24H904c-14 0-24-6-24-14z" fill="#ffffff" fill-opacity="0.48"/>
+      <path d="M520 290c0-16 14-28 32-24 8-16 28-24 46-16 16-18 46-16 60 4 18 2 30 14 30 28 0 12-8 20-22 20H542c-12 0-22-4-22-12z" fill="#fce8ee" fill-opacity="0.48"/>
+      <path d="M0 730 Q 220 540 480 640 T 980 630 T 1440 570 L 1440 900 L 0 900 Z" fill="url(#bpHillsBack)" />
+      <!-- Buda Castle Hills silhouette -->
+      <g fill="#c9bce8" fill-opacity="0.58">
+        <rect x="210" y="555" width="160" height="55" rx="6"/>
+        <path d="M270 555 Q290 500 310 555 Z"/>
+        <rect x="285" y="492" width="10" height="18" rx="3"/>
+        <rect x="190" y="575" width="35" height="35" rx="4"/>
+        <rect x="355" y="570" width="40" height="40" rx="4"/>
+      </g>
+      <!-- Hungarian Parliament Building -->
+      <g fill="#cbbde8" fill-opacity="0.65">
+        <rect x="860" y="655" width="430" height="75" rx="6"/>
+        <path d="M1015 655 Q1075 510 1135 655 Z"/>
+        <rect x="1068" y="500" width="14" height="32" rx="4"/>
+        <circle cx="1075" cy="498" r="6"/>
+        <polygon points="885,655 897,595 909,655"/>
+        <polygon points="945,655 959,570 973,655"/>
+        <polygon points="985,655 995,605 1005,655"/>
+        <polygon points="1145,655 1155,605 1165,655"/>
+        <polygon points="1177,655 1191,570 1205,655"/>
+        <polygon points="1241,655 1253,595 1265,655"/>
+        <g fill="#f6effc" fill-opacity="0.6">
+          <rect x="890" y="680" width="10" height="22" rx="5"/>
+          <rect x="920" y="680" width="10" height="22" rx="5"/>
+          <rect x="950" y="680" width="10" height="22" rx="5"/>
+          <rect x="1040" y="678" width="12" height="26" rx="6"/>
+          <rect x="1069" y="674" width="12" height="30" rx="6"/>
+          <rect x="1098" y="678" width="12" height="26" rx="6"/>
+          <rect x="1185" y="680" width="10" height="22" rx="5"/>
+          <rect x="1215" y="680" width="10" height="22" rx="5"/>
+          <rect x="1245" y="680" width="10" height="22" rx="5"/>
+        </g>
+      </g>
+      <!-- Danube River -->
+      <path d="M0 730 Q360 715 720 735 T1440 725 L 1440 900 L 0 900 Z" fill="url(#bpDanube)" />
+      <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round">
+        <path d="M120 780 Q180 772 240 780"/>
+        <path d="M460 805 Q530 796 600 805"/>
+        <path d="M890 785 Q960 777 1030 785"/>
+        <path d="M1160 825 Q1240 816 1320 825"/>
+        <path d="M260 845 Q330 838 400 845"/>
+      </g>
+      <!-- Széchenyi Chain Bridge -->
+      <g stroke="#9b8fc4" stroke-opacity="0.52" fill="none">
+        <line x1="340" y1="712" x2="900" y2="712" stroke-width="5"/>
+        <path d="M470 742 L470 638 L496 638 L496 742" fill="#c9bce8" fill-opacity="0.6" stroke="none"/>
+        <path d="M478 708 L478 666 Q483 658 488 666 L488 708 Z" fill="#f3ecfa" stroke="none"/>
+        <path d="M744 742 L744 638 L770 638 L770 742" fill="#c9bce8" fill-opacity="0.6" stroke="none"/>
+        <path d="M752 708 L752 666 Q757 658 762 666 L762 708 Z" fill="#f3ecfa" stroke="none"/>
+        <path d="M340 712 Q410 695 483 644 Q620 726 757 644 Q830 695 900 712" stroke-width="3"/>
+        <g stroke-width="1.5" stroke-opacity="0.38">
+          <line x1="520" y1="670" x2="520" y2="712"/>
+          <line x1="555" y1="686" x2="555" y2="712"/>
+          <line x1="590" y1="696" x2="590" y2="712"/>
+          <line x1="620" y1="700" x2="620" y2="712"/>
+          <line x1="650" y1="696" x2="650" y2="712"/>
+          <line x1="685" y1="686" x2="685" y2="712"/>
+          <line x1="720" y1="670" x2="720" y2="712"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 2. Flights & Airport: Terminal, Control Tower, Runway & Soaring Plane -->
+  <div id="bg-flights" class="bg-layer" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M160 190c0-26 24-44 52-40 12-26 42-38 72-28 24-28 72-26 94 4 28 2 48 22 48 48 0 18-14 34-34 36H192c-18 0-32-8-32-20z" fill="#ffffff" fill-opacity="0.58"/>
+      <path d="M840 140c0-20 20-34 44-30 10-22 36-30 60-22 20-22 60-20 78 4 22 2 38 16 38 36 0 14-12 26-28 26H868c-16 0-28-6-28-14z" fill="#ffffff" fill-opacity="0.52"/>
+      <path d="M120 440 Q520 350 960 225" stroke="#8ea9e8" stroke-width="3.5" stroke-dasharray="6 14" stroke-linecap="round" stroke-opacity="0.55"/>
+      <g transform="translate(970, 175) rotate(-18)">
+        <path d="M0 32 L92 14 Q122 8 134 22 Q122 34 90 36 L0 44 Z" fill="#ffffff" fill-opacity="0.92" stroke="#b9ccef" stroke-width="2"/>
+        <path d="M36 28 L10 -6 L32 -4 L68 22 Z" fill="#c7d8fa" fill-opacity="0.88"/>
+        <path d="M46 38 L22 72 L42 68 L74 36 Z" fill="#a9c6f5" fill-opacity="0.85"/>
+        <path d="M2 34 L-14 14 L4 18 L18 32 Z" fill="#c7d8fa" fill-opacity="0.88"/>
+        <circle cx="96" cy="24" r="3" fill="#8ea9e8"/>
+        <circle cx="82" cy="26" r="3" fill="#8ea9e8"/>
+        <circle cx="68" cy="28" r="3" fill="#8ea9e8"/>
+      </g>
+      <g transform="translate(1060, 480)">
+        <rect x="26" y="70" width="28" height="230" rx="6" fill="#d3c9ed" fill-opacity="0.62"/>
+        <polygon points="0,70 80,70 68,28 12,28" fill="#c2daf9" fill-opacity="0.72"/>
+        <rect x="14" y="38" width="52" height="18" rx="4" fill="#ffffff" fill-opacity="0.75"/>
+        <line x1="40" y1="28" x2="40" y2="-10" stroke="#9b8fc4" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="40" cy="-12" r="5" fill="#f2a7be" fill-opacity="0.8"/>
+      </g>
+      <path d="M120 780 L120 690 Q460 580 860 690 L860 780 Z" fill="#d8e6fb" fill-opacity="0.62" stroke="#ffffff" stroke-width="3"/>
+      <g fill="#ffffff" fill-opacity="0.65">
+        <rect x="210" y="710" width="70" height="42" rx="10"/>
+        <rect x="310" y="690" width="80" height="62" rx="10"/>
+        <rect x="420" y="678" width="90" height="74" rx="10"/>
+        <rect x="540" y="688" width="80" height="64" rx="10"/>
+        <rect x="650" y="708" width="70" height="44" rx="10"/>
+      </g>
+      <path d="M0 780 L1440 780 L1440 900 L0 900 Z" fill="#c6d5ed" fill-opacity="0.45"/>
+      <line x1="0" y1="840" x2="1440" y2="840" stroke="#ffffff" stroke-width="5" stroke-dasharray="28 24" stroke-opacity="0.75"/>
+    </svg>
+  </div>
+
+  <!-- 3. Accommodation: Cozy Boutique Hotel Scene -->
+  <div id="bg-accommodation" class="bg-layer" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff0c4" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#fff0c4" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path d="M180 650 L180 330 Q180 200 310 200 Q440 200 440 330 L440 650 Z" fill="#fffaf3" fill-opacity="0.52" stroke="#e4d6f5" stroke-width="4"/>
+      <line x1="310" y1="200" x2="310" y2="650" stroke="#e4d6f5" stroke-width="3"/>
+      <line x1="180" y1="440" x2="440" y2="440" stroke="#e4d6f5" stroke-width="3"/>
+      <g fill="#b8e3cd" fill-opacity="0.55">
+        <ellipse cx="1080" cy="700" rx="22" ry="52" transform="rotate(-24 1080 700)"/>
+        <ellipse cx="1115" cy="680" rx="20" ry="58" transform="rotate(8 1115 680)"/>
+        <ellipse cx="1150" cy="710" rx="20" ry="48" transform="rotate(32 1150 710)"/>
+        <rect x="1082" y="750" width="66" height="65" rx="14" fill="#f3d6c4" fill-opacity="0.72"/>
+      </g>
+      <g transform="translate(690, 560)">
+        <rect x="0" y="60" width="320" height="165" rx="28" fill="#d9cef2" fill-opacity="0.62"/>
+        <rect x="28" y="102" width="122" height="58" rx="20" fill="#ffffff" fill-opacity="0.82"/>
+        <rect x="170" y="102" width="122" height="58" rx="20" fill="#ffffff" fill-opacity="0.82"/>
+        <path d="M-20 175 Q160 135 340 175 L350 260 L-30 260 Z" fill="#f9d8e0" fill-opacity="0.68"/>
+        <path d="M-24 205 Q160 175 344 205 L348 260 L-28 260 Z" fill="#f2c4d0" fill-opacity="0.5"/>
+        <rect x="-110" y="165" width="76" height="90" rx="14" fill="#e6daf7" fill-opacity="0.62"/>
+        <circle cx="-72" cy="110" r="76" fill="url(#lampGlow)"/>
+        <path d="M-98 118 L-46 118 L-56 76 L-88 76 Z" fill="#fde3a7" fill-opacity="0.88"/>
+        <rect x="-76" y="118" width="8" height="47" rx="4" fill="#cbb9e8"/>
+      </g>
+      <g transform="translate(210, 675)">
+        <path d="M24 -12 Q18 -30 28 -44" stroke="#b9c6e8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.65"/>
+        <path d="M44 -14 Q38 -32 48 -48" stroke="#b9c6e8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.65"/>
+        <path d="M0 0 L68 0 L60 56 Q34 70 8 56 Z" fill="#ffffff" fill-opacity="0.78" stroke="#d9cef2" stroke-width="2.5"/>
+        <path d="M66 12 Q86 12 86 28 Q86 44 62 42" stroke="#d9cef2" stroke-width="3.5" fill="none"/>
+        <path d="M115 56 Q142 12 182 32 Q208 46 196 62 Q168 48 145 64 Q126 70 115 56 Z" fill="#f9d29d" fill-opacity="0.76"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 4. Things to Do: Stylized Budapest City Map -->
+  <div id="bg-things" class="bg-layer" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#b9c5e3" stroke-width="1.2" stroke-opacity="0.32">
+        <line x1="0" y1="180" x2="1440" y2="180"/>
+        <line x1="0" y1="360" x2="1440" y2="360"/>
+        <line x1="0" y1="540" x2="1440" y2="540"/>
+        <line x1="0" y1="720" x2="1440" y2="720"/>
+        <line x1="220" y1="0" x2="220" y2="900"/>
+        <line x1="480" y1="0" x2="480" y2="900"/>
+        <line x1="740" y1="0" x2="740" y2="900"/>
+        <line x1="1000" y1="0" x2="1000" y2="900"/>
+        <line x1="1260" y1="0" x2="1260" y2="900"/>
+      </g>
+      <path d="M840 -20 Q720 220 820 420 T760 920" stroke="#b9dcfb" stroke-width="96" stroke-linecap="round" stroke-opacity="0.45"/>
+      <path d="M840 -20 Q720 220 820 420 T760 920" stroke="#e7f4ff" stroke-width="18" stroke-linecap="round" stroke-opacity="0.5"/>
+      <path d="M320 620 Q520 460 660 520 T960 320 T1210 560" stroke="#d99ab4" stroke-width="4" stroke-dasharray="6 12" stroke-linecap="round" stroke-opacity="0.65"/>
+      <g fill="#f2a7be" fill-opacity="0.72">
+        <path d="M320 618 C298 584 298 552 320 552 C342 552 342 584 320 618 Z"/>
+        <circle cx="320" cy="574" r="8" fill="#ffffff" fill-opacity="0.9"/>
+      </g>
+      <g fill="#a9c6f5" fill-opacity="0.75">
+        <path d="M660 518 C640 488 640 460 660 460 C680 460 680 488 660 518 Z"/>
+        <circle cx="660" cy="480" r="7" fill="#ffffff" fill-opacity="0.9"/>
+      </g>
+      <g fill="#9ddbc5" fill-opacity="0.78">
+        <path d="M960 318 C938 284 938 252 960 252 C982 252 982 284 960 318 Z"/>
+        <circle cx="960" cy="274" r="8" fill="#ffffff" fill-opacity="0.9"/>
+      </g>
+      <g fill="#c9b4f0" fill-opacity="0.75">
+        <path d="M1210 558 C1190 528 1190 500 1210 500 C1230 500 1230 528 1210 558 Z"/>
+        <circle cx="1210" cy="520" r="7" fill="#ffffff" fill-opacity="0.9"/>
+      </g>
+      <g transform="translate(1210, 740)" stroke="#9e96bf" stroke-opacity="0.45" fill="none">
+        <circle cx="0" cy="0" r="68" stroke-width="2"/>
+        <circle cx="0" cy="0" r="54" stroke-width="1" stroke-dasharray="4 6"/>
+        <polygon points="0,-52 12,0 0,52 -12,0" fill="#c9bce8" fill-opacity="0.38" stroke="none"/>
+        <polygon points="-52,0 0,-12 52,0 0,12" fill="#b9dcfb" fill-opacity="0.38" stroke="none"/>
+        <text x="0" y="-76" text-anchor="middle" fill="#8b82ad" font-size="14" font-family="Inter, sans-serif" stroke="none">N</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 5. Expenses: Amex-Style Card, Banknotes, Coins & Chart Ring Accent -->
+  <div id="bg-expenses" class="bg-layer" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(990, 560) rotate(-14)">
+        <rect x="0" y="0" width="320" height="200" rx="22" fill="#c8daf8" fill-opacity="0.58" stroke="#ffffff" stroke-width="2.5"/>
+        <rect x="28" y="64" width="46" height="34" rx="6" fill="#fde3a7" fill-opacity="0.72"/>
+        <rect x="28" y="128" width="180" height="12" rx="6" fill="#ffffff" fill-opacity="0.55"/>
+        <rect x="28" y="152" width="110" height="10" rx="5" fill="#ffffff" fill-opacity="0.4"/>
+        <circle cx="268" cy="48" r="24" fill="#ffffff" fill-opacity="0.3"/>
+        <text x="24" y="42" fill="#6f80b8" fill-opacity="0.55" font-size="14" font-weight="700" font-family="Inter, sans-serif">AMEX</text>
+      </g>
+      <g transform="translate(170, 620) rotate(12)">
+        <rect x="0" y="0" width="210" height="108" rx="14" fill="#b8ebd4" fill-opacity="0.55" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="105" cy="54" r="24" fill="#ffffff" fill-opacity="0.45"/>
+        <text x="105" y="60" text-anchor="middle" fill="#4f997a" fill-opacity="0.55" font-size="22" font-family="Inter, sans-serif">€</text>
+      </g>
+      <g transform="translate(220, 650) rotate(-6)">
+        <rect x="0" y="0" width="210" height="108" rx="14" fill="#d3c4f5" fill-opacity="0.48" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="105" cy="54" r="22" fill="#ffffff" fill-opacity="0.4"/>
+      </g>
+      <g>
+        <circle cx="1160" cy="250" r="34" fill="#fde3a7" fill-opacity="0.62" stroke="#ffffff" stroke-width="2.5"/>
+        <circle cx="1160" cy="250" r="24" stroke="#e4b86a" stroke-opacity="0.4" stroke-width="2"/>
+        <circle cx="1235" cy="310" r="22" fill="#fde9b8" fill-opacity="0.55" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="290" cy="260" r="26" fill="#fde3a7" fill-opacity="0.52" stroke="#ffffff" stroke-width="2"/>
+      </g>
+      <g transform="translate(1060, 220)" opacity="0.35">
+        <circle cx="0" cy="0" r="64" stroke="#c7b2f0" stroke-width="18" stroke-dasharray="140 280"/>
+        <circle cx="0" cy="0" r="64" stroke="#9adbc7" stroke-width="18" stroke-dasharray="95 320" stroke-dashoffset="-145"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 6. Packing: Two Backpacks, Scarf, Beanie, Knitwear & Travel Tags -->
+  <div id="bg-packing" class="bg-layer" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M140 210c0-26 24-44 52-40 12-26 42-38 72-28 24-28 72-26 94 4 28 2 48 22 48 48 0 18-14 34-34 36H172c-18 0-32-8-32-20z" fill="#ffffff" fill-opacity="0.56"/>
+      <path d="M980 175c0-20 20-34 44-30 10-22 36-30 60-22 20-22 60-20 78 4 22 2 38 16 38 36 0 14-12 26-28 26H1008c-16 0-28-6-28-14z" fill="#ffffff" fill-opacity="0.5"/>
+      <g transform="translate(360, 260) rotate(-18)">
+        <rect x="0" y="0" width="94" height="52" rx="12" fill="#fde3a7" fill-opacity="0.65" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="18" cy="26" r="6" fill="#ffffff" fill-opacity="0.9"/>
+        <line x1="34" y1="20" x2="76" y2="20" stroke="#c89f55" stroke-width="3" stroke-linecap="round" stroke-opacity="0.55"/>
+        <line x1="34" y1="32" x2="62" y2="32" stroke="#c89f55" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.4"/>
+      </g>
+      <g transform="translate(1060, 290) rotate(14)">
+        <rect x="0" y="0" width="88" height="48" rx="12" fill="#f9d8e0" fill-opacity="0.65" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="16" cy="24" r="5.5" fill="#ffffff" fill-opacity="0.9"/>
+        <line x1="30" y1="18" x2="70" y2="18" stroke="#c47d92" stroke-width="3" stroke-linecap="round" stroke-opacity="0.5"/>
+        <line x1="30" y1="30" x2="58" y2="30" stroke="#c47d92" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.38"/>
+      </g>
+      <g transform="translate(170, 670)">
+        <rect x="0" y="90" width="190" height="46" rx="22" fill="#b8e3cd" fill-opacity="0.65" stroke="#ffffff" stroke-width="2"/>
+        <rect x="14" y="46" width="166" height="44" rx="20" fill="#fde3a7" fill-opacity="0.65" stroke="#ffffff" stroke-width="2"/>
+        <rect x="26" y="4" width="144" height="42" rx="19" fill="#d9cef2" fill-opacity="0.7" stroke="#ffffff" stroke-width="2"/>
+        <line x1="50" y1="25" x2="146" y2="25" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 8" stroke-opacity="0.7"/>
+        <line x1="38" y1="68" x2="156" y2="68" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 8" stroke-opacity="0.7"/>
+      </g>
+      <g transform="translate(1130, 620)">
+        <path d="M-20 110 Q40 85 110 110 T210 100 L210 140 Q140 155 70 135 T-20 145 Z" fill="#f9c6d4" fill-opacity="0.68" stroke="#ffffff" stroke-width="2"/>
+        <path d="M120 118 L150 205 L112 212 L86 128 Z" fill="#f2b2c4" fill-opacity="0.62" stroke="#ffffff" stroke-width="2"/>
+        <path d="M35 80 Q35 12 95 12 Q155 12 155 80 Z" fill="#c7d6fa" fill-opacity="0.72" stroke="#ffffff" stroke-width="2"/>
+        <rect x="25" y="70" width="140" height="28" rx="12" fill="#e5edff" fill-opacity="0.88"/>
+        <circle cx="95" cy="4" r="14" fill="#ffffff" fill-opacity="0.85"/>
+      </g>
+      <g transform="translate(520, 560)">
+        <path d="M62 20 Q92 -18 122 20" stroke="#96abec" stroke-width="10" stroke-linecap="round" fill="none" stroke-opacity="0.6"/>
+        <rect x="16" y="20" width="152" height="220" rx="44" fill="#c2daf9" fill-opacity="0.72" stroke="#ffffff" stroke-width="3"/>
+        <path d="M18 68 Q92 98 166 68 L166 56 Q166 20 130 20 L54 20 Q18 20 18 56 Z" fill="#a9c6f5" fill-opacity="0.65"/>
+        <rect x="42" y="138" width="100" height="72" rx="20" fill="#e6f0ff" fill-opacity="0.82" stroke="#ffffff" stroke-width="2"/>
+        <line x1="58" y1="160" x2="126" y2="160" stroke="#96abec" stroke-width="4" stroke-linecap="round" stroke-opacity="0.5"/>
+        <rect x="52" y="80" width="10" height="58" rx="5" fill="#ffffff" fill-opacity="0.7"/>
+        <rect x="122" y="80" width="10" height="58" rx="5" fill="#ffffff" fill-opacity="0.7"/>
+      </g>
+      <g transform="translate(720, 585)">
+        <path d="M58 20 Q86 -14 114 20" stroke="#d99ab4" stroke-width="9" stroke-linecap="round" fill="none" stroke-opacity="0.6"/>
+        <rect x="14" y="20" width="144" height="202" rx="42" fill="#f9d2df" fill-opacity="0.74" stroke="#ffffff" stroke-width="3"/>
+        <path d="M16 64 Q86 92 156 64 L156 54 Q156 20 122 20 L50 20 Q16 20 16 54 Z" fill="#f2b8cb" fill-opacity="0.64"/>
+        <rect x="38" y="128" width="96" height="66" rx="18" fill="#fff0f5" fill-opacity="0.84" stroke="#ffffff" stroke-width="2"/>
+        <line x1="54" y1="148" x2="118" y2="148" stroke="#d99ab4" stroke-width="4" stroke-linecap="round" stroke-opacity="0.5"/>
+        <rect x="48" y="76" width="9" height="52" rx="4.5" fill="#ffffff" fill-opacity="0.72"/>
+        <rect x="115" y="76" width="9" height="52" rx="4.5" fill="#ffffff" fill-opacity="0.72"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Compact Mobile Top Bar -->
+  <header class="md:hidden sticky top-0 z-30 frosted-panel mx-3 mt-3 px-4 py-3 rounded-2xl flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-white/90 shadow-sm flex items-center justify-center text-[#2e2752]">
+        <i data-lucide="compass" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-lg leading-none text-[#272242]">2027</h1>
+        <p class="text-[10px] uppercase tracking-[0.18em] text-[#6a6484] mt-0.5">Budapest</p>
+      </div>
+    </div>
+    <button id="mobile-menu-btn" aria-label="Open menu" class="p-2.5 rounded-xl bg-white/80 text-[#272242] shadow-sm active:scale-95 transition">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-[#272242]/25 backdrop-blur-sm z-40 hidden md:hidden"></div>
+
+  <!-- Floating Frosted Left Sidebar -->
+  <aside id="sidebar" class="fixed md:sticky top-0 md:top-5 left-0 md:left-5 z-50 h-screen md:h-[calc(100vh-2.5rem)] w-64 md:w-60 md:ml-5 md:my-5 frosted-sidebar md:rounded-3xl flex flex-col justify-between p-5 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+    <div>
+      <div class="flex items-start justify-between mb-8 px-1">
+        <div>
+          <h1 class="text-4xl font-bold text-[#272242] tracking-tight leading-none">2027</h1>
+          <p class="text-[11px] uppercase tracking-[0.26em] text-[#6e688a] font-medium mt-1.5">Budapest</p>
+        </div>
+        <button id="close-sidebar-btn" aria-label="Close menu" class="md:hidden p-2 rounded-xl text-[#6e688a] hover:bg-white/60">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav class="space-y-1.5" id="nav-links">
+        <button data-tab="trip" class="nav-item active w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+          <span class="flex items-center gap-3"><i data-lucide="sun" class="w-4 h-4"></i><span>Trip</span></span>
+          <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
+        </button>
+
+        <button data-tab="flights" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+          <span class="flex items-center gap-3"><i data-lucide="plane" class="w-4 h-4"></i><span>Flights</span></span>
+          <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
+        </button>
+
+        <button data-tab="accommodation" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+          <span class="flex items-center gap-3"><i data-lucide="bed-double" class="w-4 h-4"></i><span>Accommodation</span></span>
+          <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
+        </button>
+
+        <button data-tab="things" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+          <span class="flex items-center gap-3"><i data-lucide="map-pin" class="w-4 h-4"></i><span>Things to Do</span></span>
+          <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
+        </button>
+
+        <button data-tab="expenses" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+          <span class="flex items-center gap-3"><i data-lucide="pie-chart" class="w-4 h-4"></i><span>Expenses</span></span>
+          <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
+        </button>
+
+        <button data-tab="packing" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+          <span class="flex items-center gap-3"><i data-lucide="backpack" class="w-4 h-4"></i><span>Packing</span></span>
+          <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-4 border-t border-white/60 space-y-2.5">
+      <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-white/60 border border-white/80">
+        <div class="flex -space-x-2">
+          <div class="w-8 h-8 rounded-full bg-indigo-100 border-2 border-white flex items-center justify-center text-xs font-bold text-indigo-800">S</div>
+          <div class="w-8 h-8 rounded-full bg-rose-100 border-2 border-white flex items-center justify-center text-xs font-bold text-rose-800">M</div>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-semibold text-[#272242] truncate">Sina & Mercedes</p>
+          <p id="sync-status" class="text-[10px] text-emerald-700 flex items-center gap-1 font-medium">
+            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+            <span id="sync-text">Preview Mode • Local Save</span>
+          </p>
+        </div>
+      </div>
+
+      <button id="sign-out-btn" onclick="handleSignOut()" class="hidden w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white/60 hover:bg-rose-50 text-[#5e587a] hover:text-rose-600 text-xs font-semibold border border-white/80 transition">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        <span>Sign Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 flex-1 min-w-0 px-4 py-5 sm:px-6 md:px-8 lg:px-10 md:py-7 max-w-6xl mx-auto w-full">
+    <section id="page-trip" class="page-section active"></section>
+    <section id="page-flights" class="page-section"></section>
+    <section id="page-accommodation" class="page-section"></section>
+    <section id="page-things" class="page-section"></section>
+    <section id="page-expenses" class="page-section"></section>
+    <section id="page-packing" class="page-section"></section>
+  </main>
+
+  <!-- Universal Edit / Add Modal -->
+  <div id="modal-overlay" class="fixed inset-0 z-[60] bg-[#272242]/30 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white/95 backdrop-blur-xl rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-white">
+      <div class="flex items-center justify-between mb-5">
+        <h3 id="modal-title" class="text-2xl font-bold text-[#272242]">Edit Item</h3>
+        <button id="modal-close" class="p-2 rounded-xl text-[#6e688a] hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="modal-form" class="space-y-4">
+        <div id="modal-fields" class="space-y-4"></div>
+        <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+          <button type="button" id="modal-cancel" class="px-5 py-2.5 rounded-2xl text-sm font-medium text-[#5b5675] bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl text-sm font-medium text-white bg-[#272242] hover:bg-[#3a335f] shadow-sm transition">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal -->
+  <div id="confirm-overlay" class="fixed inset-0 z-[70] bg-[#272242]/30 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white/95 backdrop-blur-xl rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-white text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-xl font-bold text-[#272242] mb-2">Delete this item?</h3>
+      <p id="confirm-message" class="text-sm text-[#6e688a] mb-6">This action cannot be undone.</p>
+      <div class="flex items-center gap-3 justify-center">
+        <button id="confirm-cancel" class="flex-1 px-4 py-2.5 rounded-2xl text-sm font-medium text-[#5b5675] bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+        <button id="confirm-ok" class="flex-1 px-4 py-2.5 rounded-2xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & STRICT REAL USER DATA
+    // =========================================================================
+    const STORAGE_KEY = 'bp_planner_ios_v1';
+
+    const EXPENSE_CATEGORIES = [
+      'Flights',
+      'Parking',
+      'Accommodation',
+      'Transport',
+      'Food',
+      'Entrance',
+      'Drinks',
+      'Shopping',
+      'Other'
+    ];
+
+    const CATEGORY_COLORS = {
+      'Flights': '#6366f1',
+      'Parking': '#14b8a6',
+      'Accommodation': '#a855f7',
+      'Transport': '#3b82f6',
+      'Food': '#f59e0b',
+      'Entrance': '#ec4899',
+      'Drinks': '#06b6d4',
+      'Shopping': '#fb7185',
+      'Other': '#94a3b8'
+    };
+
+    const PASTEL_CLASSES = [
+      'pastel-blush',
+      'pastel-cream',
+      'pastel-mint',
+      'pastel-sky',
+      'pastel-lavender',
+      'pastel-peach',
+      'pastel-teal'
+    ];
+
+    const THINGS_CATEGORIES = [
+      { key: 'placesToSee', label: 'Places to See', icon: 'landmark' },
+      { key: 'activities', label: 'Things to Do', icon: 'sparkles' },
+      { key: 'foodToTry', label: 'Food to Try', icon: 'utensils' }
+    ];
+
+    const PACKING_SECTIONS = [
+      { key: 'sina_backpack', label: "Sina's Backpack", shortLabel: "Sina's Backpack", icon: 'backpack', badge: 'Backpack', pastel: 'pastel-sky' },
+      { key: 'mercedes_backpack', label: "Mercedes's Backpack", shortLabel: "Mercedes's Backpack", icon: 'backpack', badge: 'Backpack', pastel: 'pastel-blush' },
+      { key: 'sina_wear', label: "Sina — What to Wear", shortLabel: "Sina — Wear", icon: 'shirt', badge: 'Outfit', pastel: 'pastel-mint' },
+      { key: 'mercedes_wear', label: "Mercedes — What to Wear", shortLabel: "Mercedes — Wear", icon: 'shirt', badge: 'Outfit', pastel: 'pastel-lavender' }
+    ];
+
+    const DEFAULT_DATA = {
+      trip: {
+        greetingName: 'Sina & Mercedes',
+        destination: 'Budapest, Hungary',
+        dateRange: 'January 11 – January 15, 2027'
+      },
+      flights: [
+        {
+          id: 'fl_outbound',
+          type: 'Outbound',
+          airline: 'Ryanair',
+          flightNo: 'FR1619',
+          origin: 'Turin',
+          originCode: 'TRN',
+          destination: 'Budapest',
+          destCode: 'BUD',
+          date: '11/01/2027',
+          departure: '15:45',
+          arrival: '17:35',
+          bookingRef: 'Q7B44Q',
+          passengers: 'Sina Arzany & Mersedeh Zehtaban',
+          checkedIn: false,
+          notes: '€89.96 paid with Amex ending in 1009'
+        },
+        {
+          id: 'fl_return',
+          type: 'Return',
+          airline: 'Ryanair',
+          flightNo: 'FR1618',
+          origin: 'Budapest',
+          originCode: 'BUD',
+          destination: 'Turin',
+          destCode: 'TRN',
+          date: '15/01/2027',
+          departure: '20:25',
+          arrival: '22:15',
+          bookingRef: 'Q7B44Q',
+          passengers: 'Sina Arzany & Mersedeh Zehtaban',
+          checkedIn: false,
+          notes: ''
+        }
+      ],
+      parking: [
+        {
+          id: 'pk_1',
+          provider: 'P-C Low Cost Torino Airport (via Parkos)',
+          bookingNumber: 'FM789F',
+          pinCode: 'C0A511',
+          address: 'Str. S. Maurizio, 12, 10072 Caselle torinese TO',
+          type: 'Outside, 4-minute walk to terminal • 5 days',
+          phone: '+39 011 5676361, +39 011 5676362',
+          cost: '€39.00 (5 days, paid upfront)'
+        }
+      ],
+      lounge: [
+        {
+          id: 'lg_1',
+          title: 'Amex Lounge & Fast Track',
+          access: 'Amex card access for both Sina and Mercedes',
+          notes: ''
+        }
+      ],
+      accommodation: [
+        {
+          id: 'acc_1',
+          name: 'Avenue Hostel',
+          location: '1067 Budapest, Oktogon tér 4., Hungary',
+          phone: '+36704106135',
+          checkIn: 'Monday, Jan 11, 2027 (from 2:00 PM)',
+          checkOut: 'Friday, Jan 15, 2027 (until 11:00 AM)',
+          stay: '4 nights, 2 adults',
+          roomType: '2 beds in 8-Bed Mixed Capsule-Style Dormitory Room with Private Bathroom',
+          breakfast: 'Included in final price',
+          cancellation: 'Non-refundable',
+          priceBreakdown: '€88.42 paid (€81.12 beds + €3.25 city tax + €4.06 other tax)'
+        }
+      ],
+      accommodationNotes: [],
+      // Empty by default — zero sample data
+      placesToSee: [],
+      activities: [],
+      foodToTry: [],
+      // Exact confirmed expenses (Total: €217.38)
+      expenses: [
+        {
+          id: 'exp_flight',
+          title: 'Ryanair Flights (TRN-BUD-TRN)',
+          category: 'Flights',
+          amount: 89.96,
+          date: '2026-12-28',
+          notes: 'Booking Ref Q7B44Q • Amex ending in 1009'
+        },
+        {
+          id: 'exp_parking',
+          title: 'P-C Low Cost Parking (5 days)',
+          category: 'Parking',
+          amount: 39.00,
+          date: '2026-12-28',
+          notes: 'Booking # FM789F • PIN C0A511 • paid upfront'
+        },
+        {
+          id: 'exp_hotel',
+          title: 'Avenue Hostel (4 nights incl. taxes)',
+          category: 'Accommodation',
+          amount: 88.42,
+          date: '2026-12-28',
+          notes: '€81.12 beds + €3.25 city tax + €4.06 other tax'
+        }
+      ],
+      // Empty by default — zero sample data
+      packing: []
+    };
+
+    // =========================================================================
+    // FIREBASE CONFIGURATION (PASTE YOUR REAL KEYS HERE BEFORE GITHUB UPLOAD)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const IS_DEMO_MODE = !firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_API_KEY";
+    let db = null;
+    let auth = null;
+    let tripDocRef = null;
+    let firestoreUnsubscribe = null;
+    let isRemoteUpdate = false;
+
+    // =========================================================================
+    // APP STATE & CORE UTILITIES
+    // =========================================================================
+    let state = loadState();
+    let currentTab = 'trip';
+    let thingsFilter = 'All';
+    let expenseFilter = 'All';
+    let packingFilter = 'All';
+    let expenseChart = null;
+
+    const DEFAULT_WEATHER = {
+      updated: 'Saved forecast',
+      currentTemp: 5,
+      feelsLike: 2,
+      condition: 'Light rain',
+      wind: '9 mph SW',
+      humidity: '89%',
+      rainChance: '35%',
+      icon: 'cloud-rain',
+      days: [
+        { day: 'Mon Dec 28', hi: 6, lo: 1, cond: 'Light rain', pop: '70% snow', icon: 'cloud-snow' },
+        { day: 'Tue Dec 29', hi: 9, lo: 5, cond: 'Mostly cloudy', pop: '15% rain', icon: 'cloud' },
+        { day: 'Wed Dec 30', hi: 8, lo: 3, cond: 'Cloudy', pop: '10% rain', icon: 'cloud' },
+        { day: 'Thu Dec 31', hi: 11, lo: 4, cond: 'Cloudy', pop: '60% rain', icon: 'cloud-rain' },
+        { day: 'Fri Jan 1', hi: 8, lo: 2, cond: 'Partly sunny', pop: '20% rain', icon: 'cloud-sun' },
+        { day: 'Sat Jan 2', hi: 7, lo: 2, cond: 'Light rain', pop: '40% rain', icon: 'cloud-rain' },
+        { day: 'Sun Jan 3', hi: 6, lo: 2, cond: 'Partly sunny', pop: '20% snow', icon: 'cloud-sun' }
+      ]
+    };
+    let weatherState = JSON.parse(JSON.stringify(DEFAULT_WEATHER));
+    let weatherLoading = false;
+
+    function normalizeState(parsed) {
+      return {
+        ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+        ...parsed,
+        flights: Array.isArray(parsed.flights) ? parsed.flights : DEFAULT_DATA.flights,
+        parking: Array.isArray(parsed.parking) ? parsed.parking : DEFAULT_DATA.parking,
+        lounge: Array.isArray(parsed.lounge) ? parsed.lounge : DEFAULT_DATA.lounge,
+        accommodation: Array.isArray(parsed.accommodation) ? parsed.accommodation : DEFAULT_DATA.accommodation,
+        accommodationNotes: Array.isArray(parsed.accommodationNotes) ? parsed.accommodationNotes : [],
+        placesToSee: Array.isArray(parsed.placesToSee) ? parsed.placesToSee : [],
+        activities: Array.isArray(parsed.activities) ? parsed.activities : [],
+        foodToTry: Array.isArray(parsed.foodToTry) ? parsed.foodToTry : [],
+        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : DEFAULT_DATA.expenses,
+        packing: Array.isArray(parsed.packing) ? parsed.packing : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return normalizeState(JSON.parse(saved));
+      } catch (e) {
+        console.warn('Could not load saved state, using defaults:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState(toastMsg) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!IS_DEMO_MODE && tripDocRef && auth && auth.currentUser && !isRemoteUpdate) {
+          updateSyncIndicator('Syncing...', 'amber');
+          tripDocRef.set(state)
+            .then(() => updateSyncIndicator('Synced to cloud', 'emerald'))
+            .catch(err => {
+              console.error('Firestore write failed:', err);
+              updateSyncIndicator('Cloud sync error', 'rose');
+              showToast('Cloud sync error', 'error');
+            });
+        } else if (IS_DEMO_MODE) {
+          updateSyncIndicator('Preview Mode • Local Save', 'emerald');
+        }
+        if (toastMsg) showToast(toastMsg);
+      } catch (e) {
+        console.error('Could not save state:', e);
+        showToast('Could not save changes', 'error');
+      }
+    }
+
+    function updateSyncIndicator(text, tone = 'emerald') {
+      const el = document.getElementById('sync-text');
+      const dot = document.getElementById('sync-dot');
+      if (el) el.textContent = text;
+      if (dot) {
+        dot.className = 'w-1.5 h-1.5 rounded-full inline-block ' + (
+          tone === 'amber' ? 'bg-amber-400 animate-pulse' :
+          tone === 'rose' ? 'bg-rose-500' : 'bg-emerald-500'
+        );
+      }
+    }
+
+    function generateId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getTotalExpenses() {
+      return state.expenses.reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
+    }
+
+    function getFlightCountdownDetails() {
+      const target = new Date('2027-01-11T15:45:00+01:00');
+      const startRef = new Date('2026-12-28T00:00:00+01:00');
+      const now = new Date();
+      const diffMs = target - now;
+
+      if (diffMs <= 0) {
+        return {
+          days: 0,
+          hours: 0,
+          label: 'Ready for takeoff!',
+          subLabel: 'Jan 11, 2027 • 15:45',
+          progress: 100
+        };
+      }
+
+      const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+      const days = Math.floor(totalHours / 24);
+      const hours = totalHours % 24;
+
+      const totalSpan = target - startRef;
+      const elapsed = Math.max(0, now - startRef);
+      const rawPct = totalSpan > 0 ? (elapsed / totalSpan) * 100 : 8;
+      const progress = Math.min(94, Math.max(8, Math.round(rawPct)));
+
+      return {
+        days,
+        hours,
+        label: `${days}d ${hours}h left`,
+        subLabel: 'Jan 11, 2027 • 15:45',
+        progress
+      };
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-lg border backdrop-blur-md flex items-center gap-2 ${
+        type === 'error'
+          ? 'bg-rose-600/95 text-white border-rose-500'
+          : 'bg-[#272242]/92 text-white border-white/20'
+      }`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2400);
+    }
+
+    function confirmAction(message, onConfirm) {
+      const overlay = document.getElementById('confirm-overlay');
+      const msgEl = document.getElementById('confirm-message');
+      if (!overlay || !msgEl) return;
+      msgEl.textContent = message;
+      overlay.classList.remove('hidden');
+      const cleanup = () => overlay.classList.add('hidden');
+      document.getElementById('confirm-ok').onclick = () => { cleanup(); onConfirm(); };
+      document.getElementById('confirm-cancel').onclick = cleanup;
+    }
+
+    function openModal(title, fields, onSave) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = title;
+      const fieldsEl = document.getElementById('modal-fields');
+      const form = document.getElementById('modal-form');
+
+      fieldsEl.innerHTML = fields.map(f => {
+        const val = f.value !== undefined && f.value !== null ? escapeHtml(f.value) : '';
+        if (f.type === 'textarea') {
+          return `
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#6e688a] mb-1.5">${escapeHtml(f.label)}</label>
+              <textarea name="${f.name}" rows="${f.rows || 3}" ${f.required ? 'required' : ''} placeholder="${escapeHtml(f.placeholder || '')}" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-[#272242] focus:outline-none focus:ring-2 focus:ring-indigo-300 transition">${val}</textarea>
+            </div>`;
+        } else if (f.type === 'select') {
+          const opts = f.options.map(o => `<option value="${escapeHtml(o)}" ${o === f.value ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('');
+          return `
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#6e688a] mb-1.5">${escapeHtml(f.label)}</label>
+              <select name="${f.name}" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-[#272242] focus:outline-none focus:ring-2 focus:ring-indigo-300 transition">${opts}</select>
+            </div>`;
+        }
+        return `
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#6e688a] mb-1.5">${escapeHtml(f.label)}</label>
+            <input type="${f.type || 'text'}" name="${f.name}" value="${val}" ${f.step ? `step="${f.step}"` : ''} ${f.required ? 'required' : ''} placeholder="${escapeHtml(f.placeholder || '')}" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-[#272242] focus:outline-none focus:ring-2 focus:ring-indigo-300 transition" />
+          </div>`;
+      }).join('');
+
+      overlay.classList.remove('hidden');
+      const close = () => overlay.classList.add('hidden');
+      document.getElementById('modal-close').onclick = close;
+      document.getElementById('modal-cancel').onclick = close;
+
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const data = {};
+        for (const [k, v] of new FormData(form).entries()) data[k] = String(v).trim();
+        onSave(data);
+        close();
+      };
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('#nav-links .nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.querySelectorAll('.page-section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `page-${tab}`);
+      });
+      document.querySelectorAll('.bg-layer').forEach(bg => {
+        bg.classList.toggle('active', bg.id === `bg-${tab}`);
+      });
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (sidebar && overlay) {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.switchTab = switchTab;
+
+    function renderAll() {
+      renderTripPage();
+      renderFlightsPage();
+      renderAccommodationPage();
+      renderThingsPage();
+      renderExpensesPage();
+      renderPackingPage();
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+    }
+
+    // Weather helper
+    function mapWmoCode(code) {
+      if (code === 0) return { cond: 'Clear sky', icon: 'sun' };
+      if (code <= 2) return { cond: 'Partly sunny', icon: 'cloud-sun' };
+      if (code === 3) return { cond: 'Cloudy', icon: 'cloud' };
+      if (code >= 45 && code <= 48) return { cond: 'Foggy', icon: 'cloud-fog' };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { cond: 'Light rain', icon: 'cloud-rain' };
+      if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return { cond: 'Snow', icon: 'cloud-snow' };
+      return { cond: 'Cloudy', icon: 'cloud' };
+    }
+
+    window.refreshLiveWeather = async () => {
+      if (weatherLoading) return;
+      weatherLoading = true;
+      renderAll();
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=47.4979&longitude=19.0402&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=mph&timezone=Europe%2FBudapest';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Network response not ok');
+        const data = await res.json();
+        const cur = data.current || {};
+        const curMap = mapWmoCode(cur.weather_code ?? 3);
+        const daily = data.daily || {};
+        const days = (daily.time || []).slice(0, 7).map((iso, idx) => {
+          const d = new Date(iso + 'T12:00:00');
+          const label = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
+          const m = mapWmoCode((daily.weather_code || [])[idx] ?? 3);
+          const pop = (daily.precipitation_probability_max || [])[idx];
+          return {
+            day: label,
+            hi: Math.round((daily.temperature_2m_max || [])[idx] ?? 6),
+            lo: Math.round((daily.temperature_2m_min || [])[idx] ?? 2),
+            cond: m.cond,
+            pop: pop !== undefined ? `${pop}% precip` : '—',
+            icon: m.icon
+          };
+        });
+        weatherState = {
+          updated: 'Live from Open-Meteo',
+          currentTemp: Math.round(cur.temperature_2m ?? 5),
+          feelsLike: Math.round(cur.apparent_temperature ?? 2),
+          condition: curMap.cond,
+          wind: `${Math.round(cur.wind_speed_10m ?? 9)} mph`,
+          humidity: `${Math.round(cur.relative_humidity_2m ?? 89)}%`,
+          rainChance: days.length ? days[0].pop : '35%',
+          icon: curMap.icon,
+          days: days.length ? days : DEFAULT_WEATHER.days
+        };
+        showToast('Live Budapest weather updated');
+      } catch (err) {
+        console.warn('Weather fetch failed, keeping saved forecast:', err);
+        weatherState = JSON.parse(JSON.stringify(DEFAULT_WEATHER));
+        showToast('Using saved forecast');
+      } finally {
+        weatherLoading = false;
+        renderAll();
+      }
+    };
+
+    // =========================================================================
+    // PAGE 1: TRIP DASHBOARD
+    // =========================================================================
+    function renderTripPage() {
+      const container = document.getElementById('page-trip');
+      const totalSpent = getTotalExpenses();
+      const placesCount = state.placesToSee.length;
+      const activitiesCount = state.activities.length;
+      const foodCount = state.foodToTry.length;
+      const totalThings = placesCount + activitiesCount + foodCount;
+      const packedCount = state.packing.filter(i => i.packed).length;
+      const countdown = getFlightCountdownDetails();
+
+      const flightText = state.flights.length ? `${state.flights[0].originCode} ⇄ ${state.flights[0].destCode}` : 'None';
+      const parkText = state.parking.length ? 'P-C Low Cost' : 'None';
+      const hotelText = state.accommodation.length ? state.accommodation[0].name : 'None';
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5 pt-1">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">
+                BUDAPEST &nbsp;•&nbsp; JAN 11–15, 2027
+              </p>
+              <h2 class="text-4xl sm:text-5xl font-bold text-[#272242] tracking-tight leading-[1.08]">
+                Hello,<br class="hidden sm:block" /> Sina & Mercedes
+              </h2>
+              <p class="text-base text-[#5e587a] font-medium mt-2">
+                4 nights in the heart of Budapest
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 lg:justify-end">
+              <div class="frosted-pill px-4 py-2 rounded-full flex items-center gap-2 text-xs font-semibold text-[#272242]">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>€${totalSpent.toFixed(2)} spent</span>
+              </div>
+              <div class="frosted-pill px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-semibold text-[#272242]">
+                <span class="w-7 h-7 rounded-full border-2 border-indigo-300 bg-white/90 flex items-center justify-center text-[11px] font-bold text-[#272242]">${totalThings}</span>
+                <span>${packedCount} packed</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flight Route & Plane Countdown Boarding Tracker -->
+          <div class="flight-tracker-card rounded-[28px] p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                  <i data-lucide="plane-takeoff" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Boarding Countdown</p>
+                  <p class="text-sm font-bold text-[#272242]">Flight FR1619 &nbsp;•&nbsp; Ref: <span class="font-mono">Q7B44Q</span></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 self-start sm:self-center">
+                <div class="px-4 py-2 rounded-2xl bg-white/90 border border-indigo-100 shadow-sm text-center min-w-[72px]">
+                  <p class="text-xl font-extrabold text-indigo-950 leading-none">${countdown.days}</p>
+                  <p class="text-[9px] font-bold uppercase tracking-wider text-indigo-500 mt-1">Days</p>
+                </div>
+                <div class="px-4 py-2 rounded-2xl bg-white/90 border border-indigo-100 shadow-sm text-center min-w-[72px]">
+                  <p class="text-xl font-extrabold text-indigo-950 leading-none">${countdown.hours}</p>
+                  <p class="text-[9px] font-bold uppercase tracking-wider text-indigo-500 mt-1">Hours</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Animated Runway / Flight Path Bar -->
+            <div class="space-y-2.5">
+              <div class="flex items-end justify-between gap-2">
+                <div>
+                  <p class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1e1b4b]">TRN</p>
+                  <p class="text-xs font-medium text-[#5e587a]">Turin</p>
+                </div>
+                <div class="text-center pb-0.5">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50/90 border border-indigo-100 text-[11px] font-bold text-indigo-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                    ${escapeHtml(countdown.subLabel)}
+                  </span>
+                </div>
+                <div class="text-right">
+                  <p class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1e1b4b]">BUD</p>
+                  <p class="text-xs font-medium text-[#5e587a]">Budapest</p>
+                </div>
+              </div>
+
+              <div class="relative py-4 flex items-center">
+                <div class="w-full h-2.5 rounded-full bg-indigo-100/80 border border-white/90 overflow-hidden relative shadow-inner">
+                  <div class="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-500 to-violet-500 transition-all duration-700" style="width: ${countdown.progress}%"></div>
+                </div>
+                <span class="absolute left-0 w-3.5 h-3.5 rounded-full bg-sky-500 border-2 border-white shadow-sm"></span>
+                <span class="absolute right-0 w-3.5 h-3.5 rounded-full bg-violet-500 border-2 border-white shadow-sm"></span>
+                <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center plane-glow transition-all duration-700" style="left: ${countdown.progress}%">
+                  <i data-lucide="plane" class="w-4 h-4 rotate-45"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Trip Insight Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <button onclick="switchTab('flights')" class="frosted-panel rounded-2xl p-4 text-left hover:scale-[1.01] transition">
+              <div class="flex items-center justify-between text-[#5e587a] mb-2">
+                <span class="text-[11px] uppercase tracking-wider font-semibold">Flights</span>
+                <i data-lucide="plane" class="w-4 h-4 text-indigo-500"></i>
+              </div>
+              <p class="text-xl font-bold text-[#272242]">${escapeHtml(flightText)}</p>
+              <p class="text-[11px] text-[#6e688a] mt-0.5">Ryanair • Q7B44Q</p>
+            </button>
+
+            <button onclick="switchTab('flights')" class="frosted-panel rounded-2xl p-4 text-left hover:scale-[1.01] transition">
+              <div class="flex items-center justify-between text-[#5e587a] mb-2">
+                <span class="text-[11px] uppercase tracking-wider font-semibold">Parking</span>
+                <i data-lucide="car" class="w-4 h-4 text-teal-600"></i>
+              </div>
+              <p class="text-xl font-bold text-[#272242] truncate">${escapeHtml(parkText)}</p>
+              <p class="text-[11px] text-[#6e688a] mt-0.5">PIN: C0A511 • 5 days</p>
+            </button>
+
+            <button onclick="switchTab('accommodation')" class="frosted-panel rounded-2xl p-4 text-left hover:scale-[1.01] transition">
+              <div class="flex items-center justify-between text-[#5e587a] mb-2">
+                <span class="text-[11px] uppercase tracking-wider font-semibold">Accommodation</span>
+                <i data-lucide="bed-double" class="w-4 h-4 text-violet-500"></i>
+              </div>
+              <p class="text-xl font-bold text-[#272242] truncate">${escapeHtml(hotelText)}</p>
+              <p class="text-[11px] text-[#6e688a] mt-0.5">Oktogon tér 4. • Breakfast incl.</p>
+            </button>
+
+            <button onclick="switchTab('expenses')" class="frosted-panel rounded-2xl p-4 text-left hover:scale-[1.01] transition">
+              <div class="flex items-center justify-between text-[#5e587a] mb-2">
+                <span class="text-[11px] uppercase tracking-wider font-semibold">Total Expenses</span>
+                <i data-lucide="wallet" class="w-4 h-4 text-rose-500"></i>
+              </div>
+              <p class="text-xl font-bold text-[#272242]">€${totalSpent.toFixed(2)}</p>
+              <p class="text-[11px] text-[#6e688a] mt-0.5">${state.expenses.length} confirmed item(s)</p>
+            </button>
+          </div>
+
+          <!-- Fancy Twilight Budapest Weather Forecast Card -->
+          <div class="weather-twilight-card rounded-[28px] p-5 sm:p-6 space-y-5 text-white">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-md flex items-center justify-center text-sky-200 shadow-sm shrink-0">
+                  <i data-lucide="${weatherState.icon}" class="w-7 h-7"></i>
+                </div>
+                <div>
+                  <div class="flex items-baseline gap-2.5">
+                    <span class="text-4xl font-extrabold tracking-tight text-white">${weatherState.currentTemp}°C</span>
+                    <span class="text-sm font-semibold text-sky-100">${escapeHtml(weatherState.condition)}</span>
+                  </div>
+                  <p class="text-xs text-indigo-100/85 mt-0.5 font-medium">
+                    Feels like ${weatherState.feelsLike}°C &nbsp;•&nbsp; Wind ${escapeHtml(weatherState.wind)} &nbsp;•&nbsp; Humidity ${escapeHtml(weatherState.humidity)} &nbsp;•&nbsp; Rain ${escapeHtml(weatherState.rainChance)}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 self-start sm:self-center">
+                <span class="text-[11px] font-medium text-indigo-100/80">${escapeHtml(weatherState.updated)}</span>
+                <button onclick="refreshLiveWeather()" ${weatherLoading ? 'disabled' : ''} class="px-4 py-2 rounded-full text-xs font-bold text-indigo-950 bg-white hover:bg-sky-50 shadow-sm transition flex items-center gap-1.5 ${weatherLoading ? 'opacity-60' : ''}">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5 ${weatherLoading ? 'animate-spin' : ''}"></i>
+                  <span>${weatherLoading ? 'Refreshing...' : 'Refresh live'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex gap-2.5 overflow-x-auto pb-1">
+              ${weatherState.days.map(d => `
+                <div class="weather-day-pill rounded-2xl p-3.5 min-w-[132px] flex-1 flex flex-col justify-between gap-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-semibold text-white whitespace-nowrap">${escapeHtml(d.day)}</span>
+                    <i data-lucide="${d.icon}" class="w-4 h-4 text-sky-200 shrink-0"></i>
+                  </div>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-xl font-bold text-white">${d.hi}°</span>
+                    <span class="text-xs font-medium text-indigo-200/85">/ ${d.lo}°</span>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-semibold text-white/95 truncate">${escapeHtml(d.cond)}</p>
+                    <p class="text-[10px] font-medium text-sky-200/90 mt-0.5">${escapeHtml(d.pop)}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Things to Do Shortcut & Preview Card -->
+          <div class="frosted-panel rounded-[28px] p-5 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-2xl font-bold text-[#272242]">Things to Do</h3>
+                <p class="text-xs text-[#6e688a] mt-0.5">
+                  ${totalThings === 0 ? 'Your Budapest itinerary wishlist is ready for your ideas.' : `${totalThings} saved item(s) across places, activities & food.`}
+                </p>
+              </div>
+              <button onclick="switchTab('things')" class="px-5 py-3 rounded-full bg-[#272242] hover:bg-[#3a335f] text-white text-xs font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
+                <span>Open Things to Do →</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <button onclick="setThingsFilter('placesToSee'); switchTab('things');" class="pastel-sky rounded-3xl p-4 text-left hover:shadow-md transition flex flex-col justify-between min-h-[108px]">
+                <div class="flex items-center justify-between">
+                  <div class="w-9 h-9 rounded-xl bg-white/80 flex items-center justify-center text-indigo-600 shadow-sm">
+                    <i data-lucide="landmark" class="w-4 h-4"></i>
+                  </div>
+                  <span class="text-2xl font-bold text-[#272242]">${placesCount}</span>
+                </div>
+                <p class="text-base font-bold text-[#272242] mt-3">Places to See</p>
+              </button>
+
+              <button onclick="setThingsFilter('activities'); switchTab('things');" class="pastel-mint rounded-3xl p-4 text-left hover:shadow-md transition flex flex-col justify-between min-h-[108px]">
+                <div class="flex items-center justify-between">
+                  <div class="w-9 h-9 rounded-xl bg-white/80 flex items-center justify-center text-emerald-600 shadow-sm">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  </div>
+                  <span class="text-2xl font-bold text-[#272242]">${activitiesCount}</span>
+                </div>
+                <p class="text-base font-bold text-[#272242] mt-3">Things to Do</p>
+              </button>
+
+              <button onclick="setThingsFilter('foodToTry'); switchTab('things');" class="pastel-peach rounded-3xl p-4 text-left hover:shadow-md transition flex flex-col justify-between min-h-[108px]">
+                <div class="flex items-center justify-between">
+                  <div class="w-9 h-9 rounded-xl bg-white/80 flex items-center justify-center text-amber-600 shadow-sm">
+                    <i data-lucide="utensils" class="w-4 h-4"></i>
+                  </div>
+                  <span class="text-2xl font-bold text-[#272242]">${foodCount}</span>
+                </div>
+                <p class="text-base font-bold text-[#272242] mt-3">Food to Try</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PAGE 2: FLIGHTS, PARKING & AMEX LOUNGE
+    // =========================================================================
+    function renderFlightsPage() {
+      const container = document.getElementById('page-flights');
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">TRAVEL &nbsp;•&nbsp; TRANSFERS</p>
+              <h2 class="text-4xl font-bold text-[#272242]">Flights & Airport</h2>
+            </div>
+            <button onclick="addFlight()" class="frosted-pill px-4 py-2.5 rounded-full text-xs font-semibold text-[#272242] hover:bg-white transition flex items-center gap-2 self-start sm:self-center">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Flight
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            ${state.flights.map((fl, idx) => `
+              <div class="${idx % 2 === 0 ? 'pastel-sky' : 'pastel-lavender'} rounded-[28px] p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-3 py-1 rounded-full bg-white/80 text-xs font-semibold text-[#272242] shadow-sm">${escapeHtml(fl.type)}</span>
+                    <span class="text-sm font-semibold text-[#272242]">${escapeHtml(fl.airline)} • ${escapeHtml(fl.flightNo)}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="toggleCheckIn('${fl.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition shadow-sm ${fl.checkedIn ? 'bg-emerald-500 text-white' : 'bg-white/80 text-[#272242] hover:bg-white'}">
+                      <i data-lucide="${fl.checkedIn ? 'check-circle-2' : 'clock'}" class="w-3.5 h-3.5"></i>
+                      ${fl.checkedIn ? 'Checked In' : 'Check-in Pending'}
+                    </button>
+                    <button onclick="editFlight('${fl.id}')" class="p-2 rounded-full bg-white/60 hover:bg-white text-[#272242] transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="deleteFlight('${fl.id}')" class="p-2 rounded-full bg-white/60 hover:bg-rose-500 hover:text-white text-[#272242] transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 items-center gap-4">
+                  <div>
+                    <p class="text-3xl sm:text-4xl font-bold text-[#272242]">${escapeHtml(fl.originCode)}</p>
+                    <p class="text-xs text-[#544e6f]">${escapeHtml(fl.origin)}</p>
+                    <p class="text-sm font-bold text-[#272242] mt-1">${escapeHtml(fl.departure)}</p>
+                  </div>
+                  <div class="text-center">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-[#544e6f] mb-1.5">${escapeHtml(fl.date)}</p>
+                    <div class="flex items-center gap-2">
+                      <div class="h-[2px] flex-1 bg-white/80 rounded"></div>
+                      <i data-lucide="plane" class="w-4 h-4 text-[#272242]"></i>
+                      <div class="h-[2px] flex-1 bg-white/80 rounded"></div>
+                    </div>
+                    <p class="text-[11px] text-[#544e6f] mt-1.5">Ref: <span class="font-mono font-bold text-[#272242]">${escapeHtml(fl.bookingRef)}</span></p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-3xl sm:text-4xl font-bold text-[#272242]">${escapeHtml(fl.destCode)}</p>
+                    <p class="text-xs text-[#544e6f]">${escapeHtml(fl.destination)}</p>
+                    <p class="text-sm font-bold text-[#272242] mt-1">${escapeHtml(fl.arrival)}</p>
+                  </div>
+                </div>
+
+                <div class="boarding-divider my-5"></div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#423c5c]">
+                  <p><span class="font-semibold text-[#272242]">Passengers:</span> ${escapeHtml(fl.passengers)}</p>
+                  ${fl.notes ? `<span class="px-3 py-1 rounded-full bg-white/65 font-medium">${escapeHtml(fl.notes)}</span>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between px-1">
+                <h3 class="text-2xl font-bold text-[#272242]">Airport Parking</h3>
+                <button onclick="addParking()" class="text-xs font-semibold text-[#272242] hover:opacity-70 flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add</button>
+              </div>
+              ${state.parking.map(pk => `
+                <div class="frosted-panel rounded-[28px] p-6 space-y-4">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <h4 class="font-semibold text-[#272242]">${escapeHtml(pk.provider)}</h4>
+                      <p class="text-xs text-[#6e688a] mt-0.5">${escapeHtml(pk.type)}</p>
+                    </div>
+                    <div class="flex gap-1">
+                      <button onclick="editParking('${pk.id}')" class="p-1.5 rounded-lg hover:bg-white text-[#5e587a] transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                      <button onclick="deleteParking('${pk.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="p-3 rounded-2xl bg-white/75 border border-white">
+                      <p class="text-[10px] uppercase tracking-wider text-[#6e688a] font-semibold">Booking #</p>
+                      <p class="font-mono font-bold text-[#272242] mt-0.5">${escapeHtml(pk.bookingNumber)}</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white/75 border border-white">
+                      <p class="text-[10px] uppercase tracking-wider text-[#6e688a] font-semibold">PIN / Reservation #</p>
+                      <p class="font-mono font-bold text-indigo-700 mt-0.5">${escapeHtml(pk.pinCode)}</p>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5 text-xs text-[#4d4766]">
+                    <p><span class="font-semibold text-[#272242]">Address:</span> ${escapeHtml(pk.address)}</p>
+                    <p><span class="font-semibold text-[#272242]">Phone:</span> ${escapeHtml(pk.phone)}</p>
+                    <p><span class="font-semibold text-[#272242]">Cost:</span> <span class="text-teal-700 font-semibold">${escapeHtml(pk.cost)}</span></p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between px-1">
+                <h3 class="text-2xl font-bold text-[#272242]">Lounge & Fast Track</h3>
+                <button onclick="addLounge()" class="text-xs font-semibold text-[#272242] hover:opacity-70 flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add</button>
+              </div>
+              ${state.lounge.map(lg => `
+                <div class="pastel-cream rounded-[28px] p-6 space-y-3 shadow-sm">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-2xl bg-white/80 flex items-center justify-center text-amber-600 shadow-sm">
+                        <i data-lucide="crown" class="w-5 h-5"></i>
+                      </div>
+                      <div>
+                        <h4 class="font-semibold text-[#272242]">${escapeHtml(lg.title)}</h4>
+                        <p class="text-[11px] font-medium text-amber-800">American Express Perks</p>
+                      </div>
+                    </div>
+                    <div class="flex gap-1">
+                      <button onclick="editLounge('${lg.id}')" class="p-1.5 rounded-lg hover:bg-white/80 text-[#5e587a] transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                      <button onclick="deleteLounge('${lg.id}')" class="p-1.5 rounded-lg hover:bg-rose-500 hover:text-white text-[#5e587a] transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                  </div>
+                  <p class="text-sm text-[#3f3957]">${escapeHtml(lg.access)}</p>
+                  ${lg.notes ? `<div class="p-3 rounded-2xl bg-white/60 text-xs text-[#4d4766]">${escapeHtml(lg.notes)}</div>` : `<p class="text-xs text-[#7c7462] italic">Tap edit to add terminal lounge names or notes.</p>`}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.toggleCheckIn = (id) => {
+      const fl = state.flights.find(x => x.id === id);
+      if (fl) { fl.checkedIn = !fl.checkedIn; saveState(fl.checkedIn ? 'Checked In' : 'Check-in Pending'); renderAll(); }
+    };
+    window.addFlight = () => openModal('Add Flight', [
+      { name: 'type', label: 'Type', placeholder: 'Outbound / Return', required: true },
+      { name: 'airline', label: 'Airline', required: true },
+      { name: 'flightNo', label: 'Flight Number', required: true },
+      { name: 'origin', label: 'Origin City', required: true },
+      { name: 'originCode', label: 'Origin Code', required: true },
+      { name: 'destination', label: 'Destination City', required: true },
+      { name: 'destCode', label: 'Destination Code', required: true },
+      { name: 'date', label: 'Date', required: true },
+      { name: 'departure', label: 'Departure Time', required: true },
+      { name: 'arrival', label: 'Arrival Time', required: true },
+      { name: 'bookingRef', label: 'Booking Ref', required: true },
+      { name: 'passengers', label: 'Passengers', required: true },
+      { name: 'notes', label: 'Notes', type: 'textarea' }
+    ], (data) => { state.flights.push({ id: generateId('fl'), ...data, checkedIn: false }); saveState('Flight added'); renderAll(); });
+    window.editFlight = (id) => {
+      const fl = state.flights.find(x => x.id === id);
+      if (!fl) return;
+      openModal('Edit Flight', [
+        { name: 'type', label: 'Type', value: fl.type, required: true },
+        { name: 'airline', label: 'Airline', value: fl.airline, required: true },
+        { name: 'flightNo', label: 'Flight Number', value: fl.flightNo, required: true },
+        { name: 'origin', label: 'Origin City', value: fl.origin, required: true },
+        { name: 'originCode', label: 'Origin Code', value: fl.originCode, required: true },
+        { name: 'destination', label: 'Destination City', value: fl.destination, required: true },
+        { name: 'destCode', label: 'Destination Code', value: fl.destCode, required: true },
+        { name: 'date', label: 'Date', value: fl.date, required: true },
+        { name: 'departure', label: 'Departure Time', value: fl.departure, required: true },
+        { name: 'arrival', label: 'Arrival Time', value: fl.arrival, required: true },
+        { name: 'bookingRef', label: 'Booking Ref', value: fl.bookingRef, required: true },
+        { name: 'passengers', label: 'Passengers', value: fl.passengers, required: true },
+        { name: 'notes', label: 'Notes', type: 'textarea', value: fl.notes }
+      ], (data) => { Object.assign(fl, data); saveState('Flight updated'); renderAll(); });
+    };
+    window.deleteFlight = (id) => confirmAction('Delete this flight?', () => { state.flights = state.flights.filter(x => x.id !== id); saveState('Flight deleted'); renderAll(); });
+
+    window.addParking = () => openModal('Add Parking', [
+      { name: 'provider', label: 'Provider', required: true },
+      { name: 'bookingNumber', label: 'Booking #' },
+      { name: 'pinCode', label: 'PIN Code' },
+      { name: 'address', label: 'Address' },
+      { name: 'type', label: 'Type & Transfer' },
+      { name: 'phone', label: 'Phone' },
+      { name: 'cost', label: 'Cost' }
+    ], (data) => { state.parking.push({ id: generateId('pk'), ...data }); saveState('Parking added'); renderAll(); });
+    window.editParking = (id) => {
+      const pk = state.parking.find(x => x.id === id);
+      if (!pk) return;
+      openModal('Edit Parking', [
+        { name: 'provider', label: 'Provider', value: pk.provider, required: true },
+        { name: 'bookingNumber', label: 'Booking #', value: pk.bookingNumber },
+        { name: 'pinCode', label: 'PIN Code', value: pk.pinCode },
+        { name: 'address', label: 'Address', value: pk.address },
+        { name: 'type', label: 'Type & Transfer', value: pk.type },
+        { name: 'phone', label: 'Phone', value: pk.phone },
+        { name: 'cost', label: 'Cost', value: pk.cost }
+      ], (data) => { Object.assign(pk, data); saveState('Parking updated'); renderAll(); });
+    };
+    window.deleteParking = (id) => confirmAction('Delete this parking entry?', () => { state.parking = state.parking.filter(x => x.id !== id); saveState('Parking deleted'); renderAll(); });
+
+    window.addLounge = () => openModal('Add Lounge Info', [
+      { name: 'title', label: 'Title', required: true },
+      { name: 'access', label: 'Access Details', required: true },
+      { name: 'notes', label: 'Notes', type: 'textarea' }
+    ], (data) => { state.lounge.push({ id: generateId('lg'), ...data }); saveState('Added'); renderAll(); });
+    window.editLounge = (id) => {
+      const lg = state.lounge.find(x => x.id === id);
+      if (!lg) return;
+      openModal('Edit Lounge Info', [
+        { name: 'title', label: 'Title', value: lg.title, required: true },
+        { name: 'access', label: 'Access Details', value: lg.access, required: true },
+        { name: 'notes', label: 'Notes', type: 'textarea', value: lg.notes }
+      ], (data) => { Object.assign(lg, data); saveState('Updated'); renderAll(); });
+    };
+    window.deleteLounge = (id) => confirmAction('Delete this lounge entry?', () => { state.lounge = state.lounge.filter(x => x.id !== id); saveState('Deleted'); renderAll(); });
+
+    // =========================================================================
+    // PAGE 3: ACCOMMODATION
+    // =========================================================================
+    function renderAccommodationPage() {
+      const container = document.getElementById('page-accommodation');
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">STAY &nbsp;•&nbsp; OKTOGON</p>
+              <h2 class="text-4xl font-bold text-[#272242]">Accommodation</h2>
+            </div>
+            <button onclick="addAccommodation()" class="frosted-pill px-4 py-2.5 rounded-full text-xs font-semibold text-[#272242] hover:bg-white transition flex items-center gap-2 self-start sm:self-center">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Stay
+            </button>
+          </div>
+
+          ${state.accommodation.map(acc => `
+            <div class="frosted-panel rounded-[28px] p-6 sm:p-8 space-y-6">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-white/80 pb-5">
+                <div>
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-xs font-semibold text-[#272242] shadow-sm mb-3">
+                    <i data-lucide="bed-double" class="w-3.5 h-3.5 text-violet-500"></i> ${escapeHtml(acc.stay)}
+                  </span>
+                  <h3 class="text-3xl sm:text-4xl font-bold text-[#272242]">${escapeHtml(acc.name)}</h3>
+                  <p class="text-sm text-[#5e587a] mt-1.5 flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i> ${escapeHtml(acc.location)}
+                  </p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="editAccommodation('${acc.id}')" class="px-4 py-2 rounded-full bg-white/80 hover:bg-white text-xs font-semibold text-[#272242] shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                  </button>
+                  <button onclick="deleteAccommodation('${acc.id}')" class="p-2 rounded-full bg-white/80 hover:bg-rose-500 hover:text-white text-[#5e587a] shadow-sm transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="pastel-mint rounded-2xl p-4">
+                  <p class="text-[10px] uppercase tracking-wider font-semibold text-[#3f5e4d]">Check-in</p>
+                  <p class="text-sm font-semibold text-[#272242] mt-1">${escapeHtml(acc.checkIn)}</p>
+                </div>
+                <div class="pastel-peach rounded-2xl p-4">
+                  <p class="text-[10px] uppercase tracking-wider font-semibold text-[#6e4b34]">Check-out</p>
+                  <p class="text-sm font-semibold text-[#272242] mt-1">${escapeHtml(acc.checkOut)}</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8 text-sm">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6e688a]">Room Type</p>
+                  <p class="text-[#272242] mt-0.5">${escapeHtml(acc.roomType)}</p>
+                </div>
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6e688a]">Breakfast</p>
+                  <p class="text-emerald-700 font-semibold mt-0.5 flex items-center gap-1.5">
+                    <i data-lucide="coffee" class="w-4 h-4"></i> ${escapeHtml(acc.breakfast)}
+                  </p>
+                </div>
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6e688a]">Phone</p>
+                  <p class="text-[#272242] font-mono text-xs mt-0.5">${escapeHtml(acc.phone)}</p>
+                </div>
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6e688a]">Cancellation Policy</p>
+                  <p class="text-rose-600 font-semibold text-xs mt-0.5">${escapeHtml(acc.cancellation)}</p>
+                </div>
+                <div class="md:col-span-2 p-4 rounded-2xl bg-white/65 border border-white">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6e688a]">Cost Breakdown</p>
+                  <p class="text-[#272242] font-medium mt-1">${escapeHtml(acc.priceBreakdown)}</p>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+
+          <div class="frosted-panel rounded-[28px] p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-2xl font-bold text-[#272242]">Stay Notes</h3>
+              <button onclick="addAccNote()" class="text-xs font-semibold text-[#272242] hover:opacity-70 flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Note
+              </button>
+            </div>
+            ${state.accommodationNotes.length === 0 ? `
+              <p class="text-xs text-[#6e688a] italic py-5 text-center border border-dashed border-[#272242]/15 rounded-2xl bg-white/30">Add check-in instructions, door codes, or luggage storage notes here.</p>
+            ` : `
+              <div class="space-y-2.5">
+                ${state.accommodationNotes.map(n => `
+                  <div class="flex items-start justify-between gap-3 p-4 rounded-2xl bg-white/75 border border-white">
+                    <div>
+                      <p class="text-sm font-semibold text-[#272242]">${escapeHtml(n.title)}</p>
+                      <p class="text-xs text-[#5e587a] mt-0.5">${escapeHtml(n.body)}</p>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                      <button onclick="editAccNote('${n.id}')" class="p-1.5 rounded-lg hover:bg-white text-[#5e587a]"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button onclick="deleteAccNote('${n.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    window.addAccommodation = () => openModal('Add Accommodation', [
+      { name: 'name', label: 'Property Name', required: true },
+      { name: 'location', label: 'Address', required: true },
+      { name: 'phone', label: 'Phone' },
+      { name: 'checkIn', label: 'Check-in' },
+      { name: 'checkOut', label: 'Check-out' },
+      { name: 'stay', label: 'Reservation Summary' },
+      { name: 'roomType', label: 'Room Type' },
+      { name: 'breakfast', label: 'Breakfast' },
+      { name: 'cancellation', label: 'Cancellation Policy' },
+      { name: 'priceBreakdown', label: 'Cost Breakdown', type: 'textarea' }
+    ], (data) => { state.accommodation.push({ id: generateId('acc'), ...data }); saveState('Stay added'); renderAll(); });
+    window.editAccommodation = (id) => {
+      const acc = state.accommodation.find(x => x.id === id);
+      if (!acc) return;
+      openModal('Edit Accommodation', [
+        { name: 'name', label: 'Property Name', value: acc.name, required: true },
+        { name: 'location', label: 'Address', value: acc.location, required: true },
+        { name: 'phone', label: 'Phone', value: acc.phone },
+        { name: 'checkIn', label: 'Check-in', value: acc.checkIn },
+        { name: 'checkOut', label: 'Check-out', value: acc.checkOut },
+        { name: 'stay', label: 'Reservation Summary', value: acc.stay },
+        { name: 'roomType', label: 'Room Type', value: acc.roomType },
+        { name: 'breakfast', label: 'Breakfast', value: acc.breakfast },
+        { name: 'cancellation', label: 'Cancellation Policy', value: acc.cancellation },
+        { name: 'priceBreakdown', label: 'Cost Breakdown', type: 'textarea', value: acc.priceBreakdown }
+      ], (data) => { Object.assign(acc, data); saveState('Stay updated'); renderAll(); });
+    };
+    window.deleteAccommodation = (id) => confirmAction('Delete this accommodation?', () => { state.accommodation = state.accommodation.filter(x => x.id !== id); saveState('Deleted'); renderAll(); });
+    window.addAccNote = () => openModal('Add Stay Note', [
+      { name: 'title', label: 'Title', required: true },
+      { name: 'body', label: 'Note', type: 'textarea', required: true }
+    ], (data) => { state.accommodationNotes.push({ id: generateId('an'), ...data }); saveState('Note added'); renderAll(); });
+    window.editAccNote = (id) => {
+      const n = state.accommodationNotes.find(x => x.id === id);
+      if (!n) return;
+      openModal('Edit Stay Note', [
+        { name: 'title', label: 'Title', value: n.title, required: true },
+        { name: 'body', label: 'Note', type: 'textarea', value: n.body, required: true }
+      ], (data) => { Object.assign(n, data); saveState('Note updated'); renderAll(); });
+    };
+    window.deleteAccNote = (id) => confirmAction('Delete this note?', () => { state.accommodationNotes = state.accommodationNotes.filter(x => x.id !== id); saveState('Deleted'); renderAll(); });
+
+    // =========================================================================
+    // PAGE 4: THINGS TO DO (EMPTY BY DEFAULT, FILTER PILLS)
+    // =========================================================================
+    function renderThingsPage() {
+      const container = document.getElementById('page-things');
+      const totalCount = state.placesToSee.length + state.activities.length + state.foodToTry.length;
+
+      const visibleCats = thingsFilter === 'All'
+        ? THINGS_CATEGORIES
+        : THINGS_CATEGORIES.filter(c => c.key === thingsFilter);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">WISHLIST &nbsp;•&nbsp; BUDAPEST</p>
+              <h2 class="text-4xl font-bold text-[#272242]">Things to Do</h2>
+            </div>
+            <button onclick="addThingItem('${thingsFilter === 'All' ? 'placesToSee' : thingsFilter}')" class="px-5 py-2.5 rounded-full bg-[#272242] hover:bg-[#3a335f] text-white text-xs font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Item
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setThingsFilter('All')" class="px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition ${thingsFilter === 'All' ? 'bg-[#272242] text-white shadow-sm' : 'frosted-pill text-[#5e587a] hover:bg-white'}">
+              <span>All</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] ${thingsFilter === 'All' ? 'bg-white/20 text-white' : 'bg-white/70 text-[#272242]'}">${totalCount}</span>
+            </button>
+            ${THINGS_CATEGORIES.map(t => `
+              <button onclick="setThingsFilter('${t.key}')" class="px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition ${thingsFilter === t.key ? 'bg-[#272242] text-white shadow-sm' : 'frosted-pill text-[#5e587a] hover:bg-white'}">
+                <i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i>
+                <span>${t.label}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] ${thingsFilter === t.key ? 'bg-white/20 text-white' : 'bg-white/70 text-[#272242]'}">${state[t.key].length}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-5">
+            ${visibleCats.map(cat => {
+              const list = state[cat.key] || [];
+              return `
+                <div class="frosted-panel rounded-[28px] p-6 space-y-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-xl bg-white/80 flex items-center justify-center text-[#272242] shadow-sm">
+                        <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                      </div>
+                      <h3 class="text-2xl font-bold text-[#272242]">${cat.label}</h3>
+                    </div>
+                    <button onclick="addThingItem('${cat.key}')" class="frosted-pill px-3.5 py-2 rounded-full text-xs font-semibold text-[#272242] hover:bg-white transition flex items-center gap-1.5 self-start sm:self-center">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add to ${cat.label}
+                    </button>
+                  </div>
+
+                  ${list.length === 0 ? `
+                    <div class="text-center py-10 px-4 rounded-3xl border border-dashed border-[#272242]/15 bg-white/35">
+                      <p class="text-lg font-bold text-[#272242]">Nothing added to ${cat.label} yet</p>
+                      <p class="text-xs text-[#6e688a] mt-1 mb-4">Add your own spots and ideas to build your itinerary.</p>
+                      <button onclick="addThingItem('${cat.key}')" class="frosted-pill px-4 py-2 rounded-full text-xs font-semibold text-[#272242] hover:bg-white transition">+ Add first item</button>
+                    </div>
+                  ` : `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                      ${list.map((item, idx) => `
+                        <div class="${PASTEL_CLASSES[idx % PASTEL_CLASSES.length]} rounded-3xl p-4 flex flex-col justify-between min-h-[124px] shadow-sm">
+                          <div class="flex items-start justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-white/75 text-[10px] font-semibold uppercase tracking-wider text-[#272242]">${item.done ? 'Done' : 'Planned'}</span>
+                            <button onclick="toggleThingItem('${cat.key}', '${item.id}')" class="w-8 h-8 rounded-full border-2 flex items-center justify-center transition ${item.done ? 'bg-white border-white text-emerald-600 shadow-sm' : 'bg-white/40 border-white/90 hover:bg-white/80 text-transparent'}">
+                              <i data-lucide="check" class="w-4 h-4"></i>
+                            </button>
+                          </div>
+                          <div class="my-2.5">
+                            <p class="text-base font-bold text-[#272242] ${item.done ? 'line-through opacity-55' : ''}">${escapeHtml(item.name)}</p>
+                            ${item.location ? `<p class="text-xs text-[#4d4766] mt-0.5 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${escapeHtml(item.location)}</p>` : ''}
+                            ${item.note ? `<p class="text-xs text-[#5e587a] mt-1">${escapeHtml(item.note)}</p>` : ''}
+                          </div>
+                          <div class="flex items-center justify-end gap-1">
+                            <button onclick="editThingItem('${cat.key}', '${item.id}')" class="p-1.5 rounded-lg bg-white/50 hover:bg-white text-[#4c4666] transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteThingItem('${cat.key}', '${item.id}')" class="p-1.5 rounded-lg bg-white/50 hover:bg-rose-500 hover:text-white text-[#4c4666] transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.setThingsFilter = (key) => { thingsFilter = key; renderAll(); };
+    window.addThingItem = (defaultKey) => {
+      const catLabels = THINGS_CATEGORIES.map(c => c.label);
+      const currentCat = THINGS_CATEGORIES.find(c => c.key === defaultKey) || THINGS_CATEGORIES[0];
+      openModal('Add Item', [
+        { name: 'categoryLabel', label: 'Category', type: 'select', options: catLabels, value: currentCat.label },
+        { name: 'name', label: 'Name', required: true },
+        { name: 'location', label: 'Location / Area' },
+        { name: 'note', label: 'Notes', type: 'textarea' }
+      ], (data) => {
+        const chosen = THINGS_CATEGORIES.find(c => c.label === data.categoryLabel) || THINGS_CATEGORIES[0];
+        state[chosen.key].unshift({ id: generateId('th'), name: data.name, location: data.location, note: data.note, done: false });
+        saveState('Added to ' + chosen.label);
+        renderAll();
+      });
+    };
+    window.toggleThingItem = (key, id) => {
+      const item = state[key].find(x => x.id === id);
+      if (item) { item.done = !item.done; saveState(); renderAll(); }
+    };
+    window.editThingItem = (key, id) => {
+      const item = state[key].find(x => x.id === id);
+      if (!item) return;
+      openModal('Edit Item', [
+        { name: 'name', label: 'Name', value: item.name, required: true },
+        { name: 'location', label: 'Location / Area', value: item.location },
+        { name: 'note', label: 'Notes', type: 'textarea', value: item.note }
+      ], (data) => { Object.assign(item, data); saveState('Updated'); renderAll(); });
+    };
+    window.deleteThingItem = (key, id) => confirmAction('Delete this item?', () => { state[key] = state[key].filter(x => x.id !== id); saveState('Deleted'); renderAll(); });
+
+    // =========================================================================
+    // PAGE 5: TRAVEL EXPENSES (SAFE CHART.JS + FALLBACK)
+    // =========================================================================
+    function renderExpensesPage() {
+      const container = document.getElementById('page-expenses');
+      const total = getTotalExpenses();
+      const catTotals = {};
+      state.expenses.forEach(e => {
+        const cat = e.category || 'Other';
+        catTotals[cat] = (catTotals[cat] || 0) + (parseFloat(e.amount) || 0);
+      });
+
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      const topCat = sortedCats.length ? sortedCats[0][0] : '—';
+      const topCatAmt = sortedCats.length ? sortedCats[0][1] : 0;
+
+      const filtered = expenseFilter === 'All'
+        ? state.expenses
+        : state.expenses.filter(e => e.category === expenseFilter);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">FINANCES &nbsp;•&nbsp; BUDGET</p>
+              <h2 class="text-4xl font-bold text-[#272242]">Travel Expenses</h2>
+            </div>
+            <button onclick="addExpense()" class="px-5 py-2.5 rounded-full bg-[#272242] hover:bg-[#3a335f] text-white text-xs font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Expense
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="pastel-lavender rounded-2xl p-4 shadow-sm">
+              <p class="text-[10px] uppercase tracking-wider font-semibold text-[#5a4e7c]">Total Spent</p>
+              <p class="text-3xl font-bold text-[#272242] mt-1">€${total.toFixed(2)}</p>
+            </div>
+            <div class="pastel-sky rounded-2xl p-4 shadow-sm">
+              <p class="text-[10px] uppercase tracking-wider font-semibold text-[#3f5978]">Expenses Logged</p>
+              <p class="text-3xl font-bold text-[#272242] mt-1">${state.expenses.length}</p>
+            </div>
+            <div class="pastel-mint rounded-2xl p-4 shadow-sm">
+              <p class="text-[10px] uppercase tracking-wider font-semibold text-[#3b634e]">Top Category</p>
+              <p class="text-2xl font-bold text-[#272242] mt-1 truncate">${escapeHtml(topCat)}</p>
+              <p class="text-[11px] text-[#3b634e] mt-0.5">${sortedCats.length ? `€${topCatAmt.toFixed(2)}` : 'No expenses yet'}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 frosted-panel rounded-[28px] p-6 flex flex-col items-center justify-center">
+              <h3 class="text-xl font-bold text-[#272242] self-start mb-4">Spending Breakdown</h3>
+              <div id="expense-chart-wrap" class="relative w-full max-w-[230px] h-[230px] flex items-center justify-center">
+                <canvas id="expense-chart"></canvas>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <p class="text-[10px] uppercase tracking-wider font-semibold text-[#6e688a]">Total</p>
+                  <p class="text-2xl font-bold text-[#272242]">€${total.toFixed(2)}</p>
+                </div>
+              </div>
+              <div id="expense-chart-fallback" class="hidden w-full text-center text-xs text-[#6e688a] mt-3">
+                Interactive chart unavailable offline — see category breakdown on the right.
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 frosted-panel rounded-[28px] p-6">
+              <h3 class="text-xl font-bold text-[#272242] mb-4">By Category</h3>
+              ${sortedCats.length === 0 ? `
+                <p class="text-sm text-[#6e688a] py-8 text-center">No expenses logged yet.</p>
+              ` : `
+                <div class="space-y-3">
+                  ${sortedCats.map(([cat, amt]) => {
+                    const pct = total > 0 ? Math.min(100, (amt / total) * 100) : 0;
+                    const color = CATEGORY_COLORS[cat] || '#94a3b8';
+                    return `
+                      <div class="p-3.5 rounded-2xl bg-white/75 border border-white">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-3 h-3 rounded-full shrink-0" style="background:${color}"></span>
+                            <span class="text-xs font-semibold text-[#272242] truncate">${escapeHtml(cat)}</span>
+                          </div>
+                          <div class="text-right shrink-0">
+                            <span class="text-sm font-bold text-[#272242]">€${amt.toFixed(2)}</span>
+                            <span class="text-[10px] text-[#6e688a] ml-1.5">${pct.toFixed(1)}%</span>
+                          </div>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-200/70 overflow-hidden">
+                          <div class="h-full rounded-full transition-all duration-300" style="width:${pct.toFixed(1)}%; background:${color}"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <div class="frosted-panel rounded-[28px] p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="text-2xl font-bold text-[#272242]">All Expenses</h3>
+              <span class="text-xs font-medium text-[#6e688a]">Showing ${filtered.length} of ${state.expenses.length}</span>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${['All', ...EXPENSE_CATEGORIES].map(cat => `
+                <button onclick="setExpenseFilter('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${expenseFilter === cat ? 'bg-[#272242] text-white shadow-sm' : 'bg-white/70 text-[#5e587a] hover:bg-white'}">
+                  ${escapeHtml(cat)}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+              ${filtered.length === 0 ? `
+                <p class="text-center text-sm text-[#6e688a] py-8 border border-dashed border-[#272242]/15 rounded-2xl bg-white/30">No expenses in this category.</p>
+              ` : filtered.map(exp => {
+                const color = CATEGORY_COLORS[exp.category] || '#94a3b8';
+                return `
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white/75 border border-white hover:bg-white/95 transition">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <span class="mt-1.5 w-3 h-3 rounded-full shrink-0" style="background:${color}"></span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-[#272242] break-words">${escapeHtml(exp.title)}</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-[#4d4766]">${escapeHtml(exp.category)}</span>
+                          ${exp.date ? `<span class="text-[11px] text-[#6e688a]">${escapeHtml(exp.date)}</span>` : ''}
+                        </div>
+                        ${exp.notes ? `<p class="text-xs text-[#6e688a] mt-1">${escapeHtml(exp.notes)}</p>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-6 sm:pl-0">
+                      <span class="text-xl font-bold text-[#272242]">€${(parseFloat(exp.amount) || 0).toFixed(2)}</span>
+                      <div class="flex items-center gap-1">
+                        <button onclick="editExpense('${exp.id}')" class="p-2 rounded-xl hover:bg-slate-100 text-[#5e587a] transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button onclick="deleteExpense('${exp.id}')" class="p-2 rounded-xl hover:bg-rose-50 text-rose-500 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderExpenseChart(catTotals);
+    }
+
+    function renderExpenseChart(catTotals) {
+      const canvas = document.getElementById('expense-chart');
+      const fallback = document.getElementById('expense-chart-fallback');
+      if (!canvas) return;
+
+      if (expenseChart) {
+        try { expenseChart.destroy(); } catch (e) {}
+        expenseChart = null;
+      }
+
+      if (typeof Chart === 'undefined') {
+        if (fallback) fallback.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const labels = Object.keys(catTotals);
+        const data = Object.values(catTotals);
+        const colors = labels.map(l => CATEGORY_COLORS[l] || '#94a3b8');
+
+        expenseChart = new Chart(canvas, {
+          type: 'doughnut',
+          data: {
+            labels: labels.length ? labels : ['Empty'],
+            datasets: [{
+              data: labels.length ? data : [1],
+              backgroundColor: labels.length ? colors : ['#e2e8f0'],
+              borderWidth: 3,
+              borderColor: 'rgba(255,255,255,0.9)',
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                enabled: labels.length > 0,
+                callbacks: { label: (ctx) => ` ${ctx.label}: €${ctx.parsed.toFixed(2)}` }
+              }
+            }
+          }
+        });
+      } catch (e) {
+        console.warn('Chart.js render error:', e);
+        if (fallback) fallback.classList.remove('hidden');
+      }
+    }
+
+    window.setExpenseFilter = (cat) => { expenseFilter = cat; renderAll(); };
+    window.addExpense = () => openModal('Add Expense', [
+      { name: 'title', label: 'Expense Title', required: true },
+      { name: 'category', label: 'Category', type: 'select', options: EXPENSE_CATEGORIES, value: 'Food' },
+      { name: 'amount', label: 'Amount (€)', type: 'number', step: '0.01', required: true },
+      { name: 'date', label: 'Date', type: 'date', value: new Date().toISOString().split('T')[0] },
+      { name: 'notes', label: 'Notes', type: 'textarea' }
+    ], (data) => {
+      state.expenses.unshift({
+        id: generateId('exp'),
+        title: data.title,
+        category: data.category,
+        amount: parseFloat(data.amount) || 0,
+        date: data.date,
+        notes: data.notes
+      });
+      saveState('Expense added');
+      renderAll();
+    });
+    window.editExpense = (id) => {
+      const exp = state.expenses.find(x => x.id === id);
+      if (!exp) return;
+      openModal('Edit Expense', [
+        { name: 'title', label: 'Expense Title', value: exp.title, required: true },
+        { name: 'category', label: 'Category', type: 'select', options: EXPENSE_CATEGORIES, value: exp.category },
+        { name: 'amount', label: 'Amount (€)', type: 'number', step: '0.01', value: exp.amount, required: true },
+        { name: 'date', label: 'Date', type: 'date', value: exp.date },
+        { name: 'notes', label: 'Notes', type: 'textarea', value: exp.notes }
+      ], (data) => {
+        exp.title = data.title;
+        exp.category = data.category;
+        exp.amount = parseFloat(data.amount) || 0;
+        exp.date = data.date;
+        exp.notes = data.notes;
+        saveState('Expense updated');
+        renderAll();
+      });
+    };
+    window.deleteExpense = (id) => confirmAction('Delete this expense?', () => {
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      saveState('Expense deleted');
+      renderAll();
+    });
+
+    // =========================================================================
+    // PAGE 6: PACKING (2 BACKPACKS + OUTFITS, EMPTY BY DEFAULT)
+    // =========================================================================
+    function renderPackingPage() {
+      const container = document.getElementById('page-packing');
+      if (!Array.isArray(state.packing)) state.packing = [];
+      const totalItems = state.packing.length;
+      const packedItems = state.packing.filter(i => i.packed).length;
+      const pct = totalItems === 0 ? 0 : Math.round((packedItems / totalItems) * 100);
+
+      const visibleSections = packingFilter === 'All'
+        ? PACKING_SECTIONS
+        : PACKING_SECTIONS.filter(s => s.key === packingFilter);
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">CHECKLIST &nbsp;•&nbsp; 2 BACKPACKS</p>
+              <h2 class="text-4xl font-bold text-[#272242]">Packing</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="frosted-pill px-4 py-2 rounded-full flex items-center gap-2.5 text-xs font-semibold text-[#272242]">
+                <span class="w-7 h-7 rounded-full border-2 border-emerald-300 bg-white/90 flex items-center justify-center text-[11px] font-bold text-[#272242]">${packedItems}</span>
+                <span>${packedItems} of ${totalItems} packed</span>
+              </div>
+              <div class="frosted-pill px-3.5 py-2 rounded-full text-xs font-semibold text-[#5e587a]">${pct}%</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setPackingFilter('All')" class="px-4 py-2 rounded-full text-xs font-semibold transition ${packingFilter === 'All' ? 'bg-[#272242] text-white shadow-sm' : 'frosted-pill text-[#5e587a] hover:bg-white'}">
+              All <span class="ml-1 opacity-75">(${totalItems})</span>
+            </button>
+            ${PACKING_SECTIONS.map(sec => {
+              const count = state.packing.filter(i => i.section === sec.key).length;
+              return `
+                <button onclick="setPackingFilter('${sec.key}')" class="px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${packingFilter === sec.key ? 'bg-[#272242] text-white shadow-sm' : 'frosted-pill text-[#5e587a] hover:bg-white'}">
+                  <i data-lucide="${sec.icon}" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(sec.shortLabel)}</span>
+                  <span class="opacity-75">(${count})</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="frosted-panel rounded-[28px] p-5 sm:p-6">
+            <form id="add-packing-form" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div class="md:col-span-3">
+                <select id="packing-section-input" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-white text-xs sm:text-sm font-medium text-[#272242] focus:outline-none focus:ring-2 focus:ring-indigo-300/60 shadow-inner transition">
+                  ${PACKING_SECTIONS.map(sec => `<option value="${sec.key}" ${packingFilter === sec.key ? 'selected' : ''}>${escapeHtml(sec.label)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="md:col-span-4">
+                <input id="packing-name-input" type="text" required placeholder="Item name (e.g. Passport, Winter coat...)" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-white text-sm text-[#272242] placeholder:text-[#8c86a5] focus:outline-none focus:ring-2 focus:ring-indigo-300/60 shadow-inner transition" />
+              </div>
+              <div class="md:col-span-3">
+                <input id="packing-note-input" type="text" placeholder="Qty or note (optional)" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-white text-sm text-[#272242] placeholder:text-[#8c86a5] focus:outline-none focus:ring-2 focus:ring-indigo-300/60 shadow-inner transition" />
+              </div>
+              <div class="md:col-span-2">
+                <button type="submit" class="w-full px-4 py-3 rounded-2xl bg-[#272242] hover:bg-[#3a335f] text-white text-sm font-medium shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Add</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            ${visibleSections.map(sec => {
+              const items = state.packing.filter(i => i.section === sec.key);
+              const secDone = items.filter(i => i.packed).length;
+              return `
+                <div class="frosted-panel rounded-[28px] p-5 sm:p-6 space-y-4">
+                  <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/80">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-2xl ${sec.pastel} flex items-center justify-center text-[#272242] shadow-sm">
+                        <i data-lucide="${sec.icon}" class="w-5 h-5"></i>
+                      </div>
+                      <div>
+                        <h3 class="text-xl font-bold text-[#272242]">${escapeHtml(sec.label)}</h3>
+                        <p class="text-[11px] text-[#6e688a]">${secDone} of ${items.length} packed</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-white/75 text-[10px] font-semibold uppercase tracking-wider text-[#5e587a]">${sec.badge}</span>
+                  </div>
+
+                  ${items.length === 0 ? `
+                    <div class="text-center py-8 px-4 rounded-2xl border border-dashed border-[#272242]/15 bg-white/30">
+                      <p class="text-xs font-medium text-[#5e587a]">Nothing added yet</p>
+                      <p class="text-[11px] text-[#8c86a5] mt-0.5">Use the form above to add items here.</p>
+                    </div>
+                  ` : `
+                    <div class="space-y-2.5">
+                      ${items.map(item => `
+                        <div class="${sec.pastel} rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm transition hover:shadow-md">
+                          <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <button onclick="togglePackingItem('${item.id}')" aria-label="Toggle packed" class="w-7 h-7 rounded-full border-2 flex items-center justify-center transition shrink-0 ${item.packed ? 'bg-white border-white text-emerald-600 shadow-sm' : 'bg-white/40 border-white/90 hover:bg-white/80 text-transparent'}">
+                              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <div class="min-w-0 flex-1">
+                              <p class="text-sm font-semibold text-[#272242] break-words ${item.packed ? 'line-through opacity-55' : ''}">${escapeHtml(item.name)}</p>
+                              ${item.note ? `<p class="text-[11px] text-[#4d4766] mt-0.5 break-words ${item.packed ? 'opacity-50' : ''}">${escapeHtml(item.note)}</p>` : ''}
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="editPackingItem('${item.id}')" title="Edit" class="p-1.5 rounded-lg bg-white/50 hover:bg-white/90 text-[#4c4666] transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deletePackingItem('${item.id}')" title="Delete" class="p-1.5 rounded-lg bg-white/50 hover:bg-rose-500 hover:text-white text-[#4c4666] transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('add-packing-form').onsubmit = (e) => {
+        e.preventDefault();
+        const section = document.getElementById('packing-section-input').value;
+        const name = document.getElementById('packing-name-input').value.trim();
+        const note = document.getElementById('packing-note-input').value.trim();
+        if (!name) return;
+        state.packing.unshift({ id: generateId('pkitem'), section, name, note, packed: false });
+        saveState('Item added to packing list');
+        renderAll();
+      };
+    }
+
+    window.setPackingFilter = (f) => { packingFilter = f; renderAll(); };
+    window.togglePackingItem = (id) => {
+      const item = state.packing.find(x => x.id === id);
+      if (item) { item.packed = !item.packed; saveState(); renderAll(); }
+    };
+    window.editPackingItem = (id) => {
+      const item = state.packing.find(x => x.id === id);
+      if (!item) return;
+      const sectionLabels = PACKING_SECTIONS.map(s => s.label);
+      const currentSec = PACKING_SECTIONS.find(s => s.key === item.section);
+      openModal('Edit Packing Item', [
+        { name: 'sectionLabel', label: 'Section', type: 'select', options: sectionLabels, value: currentSec ? currentSec.label : sectionLabels[0] },
+        { name: 'name', label: 'Item Name', value: item.name, required: true },
+        { name: 'note', label: 'Quantity / Note', value: item.note }
+      ], (data) => {
+        const chosen = PACKING_SECTIONS.find(s => s.label === data.sectionLabel);
+        item.section = chosen ? chosen.key : item.section;
+        item.name = data.name;
+        item.note = data.note;
+        saveState('Packing item updated');
+        renderAll();
+      });
+    };
+    window.deletePackingItem = (id) => confirmAction('Delete this packing item?', () => {
+      state.packing = state.packing.filter(x => x.id !== id);
+      saveState('Packing item deleted');
+      renderAll();
+    });
+
+    // =========================================================================
+    // FIREBASE AUTH & FIRESTORE REAL-TIME SYNC
+    // =========================================================================
+    function initFirebaseOrDemo() {
+      const authOverlay = document.getElementById('auth-overlay');
+      const signOutBtn = document.getElementById('sign-out-btn');
+
+      if (IS_DEMO_MODE) {
+        if (authOverlay) authOverlay.classList.add('hidden');
+        if (signOutBtn) signOutBtn.classList.add('hidden');
+        updateSyncIndicator('Preview Mode • Local Save', 'emerald');
+        switchTab('trip');
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebase.firestore();
+        tripDocRef = db.collection('trips').doc('budapest-2027');
+
+        if (signOutBtn) signOutBtn.classList.remove('hidden');
+
+        auth.onAuthStateChanged((user) => {
+          if (user) {
+            if (authOverlay) authOverlay.classList.add('hidden');
+            updateSyncIndicator('Connecting...', 'amber');
+
+            if (firestoreUnsubscribe) firestoreUnsubscribe();
+            firestoreUnsubscribe = tripDocRef.onSnapshot((doc) => {
+              if (doc.exists) {
+                isRemoteUpdate = true;
+                state = normalizeState(doc.data());
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                updateSyncIndicator('Synced to cloud', 'emerald');
+                renderAll();
+                isRemoteUpdate = false;
+              } else {
+                // First time setup: seed Firestore with current state
+                tripDocRef.set(state)
+                  .then(() => updateSyncIndicator('Synced to cloud', 'emerald'))
+                  .catch(err => console.error('Initial seed failed:', err));
+              }
+            }, (err) => {
+              console.error('Firestore listener error:', err);
+              updateSyncIndicator('Cloud read error', 'rose');
+            });
+
+            switchTab(currentTab || 'trip');
+          } else {
+            if (firestoreUnsubscribe) { firestoreUnsubscribe(); firestoreUnsubscribe = null; }
+            if (authOverlay) authOverlay.classList.remove('hidden');
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+          }
+        });
+
+        const authForm = document.getElementById('auth-form');
+        const authErr = document.getElementById('auth-error');
+        const authBtn = document.getElementById('auth-submit-btn');
+
+        authForm.onsubmit = async (e) => {
+          e.preventDefault();
+          authErr.classList.add('hidden');
+          const email = document.getElementById('auth-email').value.trim();
+          const pass = document.getElementById('auth-password').value;
+          authBtn.disabled = true;
+          authBtn.textContent = 'Signing in...';
+          try {
+            await auth.signInWithEmailAndPassword(email, pass);
+          } catch (err) {
+            authErr.textContent = err.message || 'Invalid email or password.';
+            authErr.classList.remove('hidden');
+          } finally {
+            authBtn.disabled = false;
+            authBtn.textContent = 'Sign In';
+          }
+        };
+      } catch (err) {
+        console.error('Firebase init failed, falling back to local mode:', err);
+        if (authOverlay) authOverlay.classList.add('hidden');
+        updateSyncIndicator('Local Save (Firebase error)', 'amber');
+        switchTab('trip');
+      }
+    }
+
+    window.handleSignOut = async () => {
+      if (auth) {
+        try {
+          await auth.signOut();
+          showToast('Signed out');
+        } catch (err) {
+          showToast('Sign out failed', 'error');
+        }
+      }
+    };
+
+    // =========================================================================
+    // INITIALIZE EVENT LISTENERS & FIRST RENDER
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('#nav-links .nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      const openBtn = document.getElementById('mobile-menu-btn');
+      const closeBtn = document.getElementById('close-sidebar-btn');
+
+      if (openBtn) {
+        openBtn.addEventListener('click', () => {
+          sidebar.classList.remove('-translate-x-full');
+          overlay.classList.remove('hidden');
+        });
+      }
+      const closeDrawer = () => {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      };
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (overlay) overlay.addEventListener('click', closeDrawer);
+
+      initFirebaseOrDemo();
+    });
+  </script>
+</body>
+</html>
