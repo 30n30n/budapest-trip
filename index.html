@@ -603,8 +603,8 @@
         <i data-lucide="compass" class="w-5 h-5"></i>
       </div>
       <div>
-        <h1 class="font-bold text-lg leading-none text-[#272242]">2027</h1>
-        <p class="text-[10px] uppercase tracking-[0.18em] text-[#6a6484] mt-0.5">Budapest</p>
+        <h1 id="mobile-header-year" class="font-bold text-lg leading-none text-[#272242]">2027</h1>
+        <p id="mobile-header-city" class="text-[10px] uppercase tracking-[0.18em] text-[#6a6484] mt-0.5">Budapest</p>
       </div>
     </div>
     <button id="mobile-menu-btn" aria-label="Open menu" class="p-2.5 rounded-xl bg-white/80 text-[#272242] shadow-sm active:scale-95 transition">
@@ -616,9 +616,9 @@
   <div id="sidebar-overlay" class="fixed inset-0 bg-[#272242]/25 backdrop-blur-sm z-40 hidden md:hidden"></div>
 
   <!-- Floating Frosted Left Sidebar -->
-  <aside id="sidebar" class="fixed md:sticky top-0 md:top-5 left-0 md:left-5 z-50 h-screen md:h-[calc(100vh-2.5rem)] w-64 md:w-60 md:ml-5 md:my-5 frosted-sidebar md:rounded-3xl flex flex-col justify-between p-5 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+  <aside id="sidebar" class="fixed md:sticky top-0 md:top-5 left-0 md:left-5 z-50 h-screen md:h-[calc(100vh-2.5rem)] w-64 md:w-60 md:ml-5 md:my-5 frosted-sidebar md:rounded-3xl flex flex-col justify-between p-5 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shrink-0 overflow-y-auto">
     <div>
-      <div class="flex items-start justify-between mb-8 px-1">
+      <div class="flex items-start justify-between mb-6 px-1">
         <div>
           <h1 class="text-4xl font-bold text-[#272242] tracking-tight leading-none">2027</h1>
           <p class="text-[11px] uppercase tracking-[0.26em] text-[#6e688a] font-medium mt-1.5">Budapest</p>
@@ -629,54 +629,66 @@
       </div>
 
       <nav class="space-y-1.5" id="nav-links">
-        <button data-tab="trip" class="nav-item active w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+        <button data-tab="trip" class="nav-item active w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-medium">
           <span class="flex items-center gap-3"><i data-lucide="sun" class="w-4 h-4"></i><span>Trip</span></span>
           <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
         </button>
 
-        <button data-tab="daily" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+        <button data-tab="daily" class="nav-item w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-medium">
           <span class="flex items-center gap-3"><i data-lucide="calendar-days" class="w-4 h-4"></i><span>Daily Plan</span></span>
           <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
         </button>
 
-        <button data-tab="flights" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+        <button data-tab="flights" class="nav-item w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-medium">
           <span class="flex items-center gap-3"><i data-lucide="plane" class="w-4 h-4"></i><span>Flights</span></span>
           <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
         </button>
 
-        <button data-tab="accommodation" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+        <button data-tab="accommodation" class="nav-item w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-medium">
           <span class="flex items-center gap-3"><i data-lucide="bed-double" class="w-4 h-4"></i><span>Accommodation</span></span>
           <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
         </button>
 
-        <button data-tab="things" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+        <button data-tab="things" class="nav-item w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-medium">
           <span class="flex items-center gap-3"><i data-lucide="map-pin" class="w-4 h-4"></i><span>Things to Do</span></span>
           <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
         </button>
 
-        <button data-tab="expenses" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+        <button data-tab="expenses" class="nav-item w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-medium">
           <span class="flex items-center gap-3"><i data-lucide="pie-chart" class="w-4 h-4"></i><span>Expenses</span></span>
           <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
         </button>
 
-        <button data-tab="packing" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+        <button data-tab="packing" class="nav-item w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-medium">
           <span class="flex items-center gap-3"><i data-lucide="backpack" class="w-4 h-4"></i><span>Packing</span></span>
           <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
         </button>
 
-        <button data-tab="bookings" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+        <button data-tab="bookings" class="nav-item w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-medium">
           <span class="flex items-center gap-3"><i data-lucide="ticket" class="w-4 h-4"></i><span>Bookings</span></span>
           <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
         </button>
 
-        <button data-tab="notes" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+        <button data-tab="notes" class="nav-item w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-sm font-medium">
           <span class="flex items-center gap-3"><i data-lucide="notebook-pen" class="w-4 h-4"></i><span>Notes</span></span>
           <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
         </button>
       </nav>
     </div>
 
-    <div class="pt-4 border-t border-white/60 space-y-2.5">
+    <div class="pt-4 mt-4 border-t border-white/60 space-y-2.5">
+      <!-- Trip Switcher Dropdown -->
+      <div class="p-2 rounded-2xl bg-white/60 border border-white/80 space-y-1.5">
+        <label for="trip-switcher" class="block px-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6e688a]">Active Travel</label>
+        <select id="trip-switcher" onchange="handleTripSwitch(this.value)" class="w-full px-3 py-2 rounded-xl bg-white/90 border border-white text-xs font-semibold text-[#272242] focus:outline-none focus:ring-2 focus:ring-indigo-300 shadow-sm cursor-pointer">
+          <option value="budapest-2027">Budapest 2027</option>
+        </select>
+        <button onclick="openNewTripModal()" class="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#272242] hover:bg-[#3a335f] text-white text-[11px] font-semibold shadow-sm transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>New Travel</span>
+        </button>
+      </div>
+
       <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-white/60 border border-white/80">
         <div class="flex -space-x-2">
           <div class="w-8 h-8 rounded-full bg-indigo-100 border-2 border-white flex items-center justify-center text-xs font-bold text-indigo-800">S</div>
@@ -753,6 +765,7 @@
     // CONSTANTS & PLACEHOLDER DEFAULTS (REAL DATA STORED IN FIRESTORE)
     // =========================================================================
     const STORAGE_KEY = 'bp_planner_ios_v1';
+    const ACTIVE_TRIP_KEY = 'bp_active_trip_id';
 
     const TRIP_DAYS = [
       { key: '2027-01-11', label: 'Day 1 • Mon, Jan 11', short: 'Mon 11', subtitle: 'Arrival' },
@@ -897,6 +910,36 @@
       dailyPlan: []
     };
 
+    // Dynamic multi-trip state
+    let currentTripId = localStorage.getItem(ACTIVE_TRIP_KEY) || 'budapest-2027';
+    let tripsList = [
+      { id: 'budapest-2027', name: 'Budapest 2027', year: '2027', city: 'Budapest', dateRange: 'Jan 11–15, 2027' }
+    ];
+    let tripsIndexRef = null;
+
+    function createEmptyTripData(name, city, year, dateRange) {
+      return {
+        trip: {
+          greetingName: 'Sina & Mercedes',
+          destination: city || name,
+          dateRange: dateRange || year || ''
+        },
+        flights: [],
+        parking: [],
+        lounge: [],
+        accommodation: [],
+        accommodationNotes: [],
+        placesToSee: [],
+        activities: [],
+        foodToTry: [],
+        expenses: [],
+        packing: [],
+        bookings: [],
+        notes: [],
+        dailyPlan: []
+      };
+    }
+
     // =========================================================================
     // FIREBASE CONFIGURATION
     // =========================================================================
@@ -954,15 +997,15 @@
       return {
         ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
         ...parsed,
-        flights: Array.isArray(parsed.flights) ? parsed.flights : DEFAULT_DATA.flights,
-        parking: Array.isArray(parsed.parking) ? parsed.parking : DEFAULT_DATA.parking,
-        lounge: Array.isArray(parsed.lounge) ? parsed.lounge : DEFAULT_DATA.lounge,
-        accommodation: Array.isArray(parsed.accommodation) ? parsed.accommodation : DEFAULT_DATA.accommodation,
+        flights: Array.isArray(parsed.flights) ? parsed.flights : [],
+        parking: Array.isArray(parsed.parking) ? parsed.parking : [],
+        lounge: Array.isArray(parsed.lounge) ? parsed.lounge : [],
+        accommodation: Array.isArray(parsed.accommodation) ? parsed.accommodation : [],
         accommodationNotes: Array.isArray(parsed.accommodationNotes) ? parsed.accommodationNotes : [],
         placesToSee: Array.isArray(parsed.placesToSee) ? parsed.placesToSee : [],
         activities: Array.isArray(parsed.activities) ? parsed.activities : [],
         foodToTry: Array.isArray(parsed.foodToTry) ? parsed.foodToTry : [],
-        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : DEFAULT_DATA.expenses,
+        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
         packing: Array.isArray(parsed.packing) ? parsed.packing : [],
         bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
         notes: Array.isArray(parsed.notes) ? parsed.notes : [],
@@ -972,7 +1015,7 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(`${STORAGE_KEY}_${currentTripId}`) || localStorage.getItem(STORAGE_KEY);
         if (saved) return normalizeState(JSON.parse(saved));
       } catch (e) {
         console.warn('Could not load saved state, using defaults:', e);
@@ -982,7 +1025,7 @@
 
     function saveState(toastMsg) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(`${STORAGE_KEY}_${currentTripId}`, JSON.stringify(state));
         if (!IS_DEMO_MODE && tripDocRef && auth && auth.currentUser && !isRemoteUpdate) {
           updateSyncIndicator('Syncing...', 'amber');
           tripDocRef.set(state)
@@ -1238,6 +1281,9 @@
     // =========================================================================
     function renderTripPage() {
       const container = document.getElementById('page-trip');
+      const activeTripMeta = tripsList.find(t => t.id === currentTripId);
+      const displayDest = (activeTripMeta && activeTripMeta.city) ? activeTripMeta.city : (state.trip?.destination || 'Trip');
+      const displayDates = (activeTripMeta && activeTripMeta.dateRange) ? activeTripMeta.dateRange : (state.trip?.dateRange || '');
       const totalSpent = getTotalExpenses();
       const placesCount = state.placesToSee.length;
       const activitiesCount = state.activities.length;
@@ -1249,6 +1295,10 @@
       const flightText = state.flights.length ? `${state.flights[0].originCode} ⇄ ${state.flights[0].destCode}` : 'None';
       const flightRef = state.flights.length && state.flights[0].bookingRef ? state.flights[0].bookingRef : '—';
       const flightNo = state.flights.length && state.flights[0].flightNo ? state.flights[0].flightNo : 'Flight';
+      const originCode = state.flights.length && state.flights[0].originCode ? state.flights[0].originCode : 'TRN';
+      const originCity = state.flights.length && state.flights[0].origin ? state.flights[0].origin : 'Origin';
+      const destCode = state.flights.length && state.flights[0].destCode ? state.flights[0].destCode : 'DEST';
+      const destCity = state.flights.length && state.flights[0].destination ? state.flights[0].destination : displayDest;
       const parkText = state.parking.length ? (state.parking[0].provider || 'Parking') : 'None';
       const hotelText = state.accommodation.length ? state.accommodation[0].name : 'None';
 
@@ -1257,13 +1307,13 @@
           <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5 pt-1">
             <div>
               <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">
-                BUDAPEST &nbsp;•&nbsp; JAN 11–15, 2027
+                ${escapeHtml(displayDest.toUpperCase())}${displayDates ? ` &nbsp;•&nbsp; ${escapeHtml(displayDates.toUpperCase())}` : ''}
               </p>
               <h2 class="text-4xl sm:text-5xl font-bold text-[#272242] tracking-tight leading-[1.08]">
                 Hello,<br class="hidden sm:block" /> Sina & Mercedes
               </h2>
               <p class="text-base text-[#5e587a] font-medium mt-2">
-                4 nights in the heart of Budapest
+                ${escapeHtml(displayDest)} travel dashboard
               </p>
             </div>
 
@@ -1307,8 +1357,8 @@
             <div class="space-y-2.5">
               <div class="flex items-end justify-between gap-2">
                 <div>
-                  <p class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1e1b4b]">TRN</p>
-                  <p class="text-xs font-medium text-[#5e587a]">Turin</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1e1b4b]">${escapeHtml(originCode)}</p>
+                  <p class="text-xs font-medium text-[#5e587a]">${escapeHtml(originCity)}</p>
                 </div>
                 <div class="text-center pb-0.5">
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50/90 border border-indigo-100 text-[11px] font-bold text-indigo-700">
@@ -1317,8 +1367,8 @@
                   </span>
                 </div>
                 <div class="text-right">
-                  <p class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1e1b4b]">BUD</p>
-                  <p class="text-xs font-medium text-[#5e587a]">Budapest</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1e1b4b]">${escapeHtml(destCode)}</p>
+                  <p class="text-xs font-medium text-[#5e587a]">${escapeHtml(destCity)}</p>
                 </div>
               </div>
 
@@ -1352,7 +1402,7 @@
                 <i data-lucide="car" class="w-4 h-4 text-teal-600"></i>
               </div>
               <p class="text-xl font-bold text-[#272242] truncate">${escapeHtml(parkText)}</p>
-              <p class="text-[11px] text-[#6e688a] mt-0.5">5 days</p>
+              <p class="text-[11px] text-[#6e688a] mt-0.5">${state.parking.length} entry(s)</p>
             </button>
 
             <button onclick="switchTab('accommodation')" class="frosted-panel rounded-2xl p-4 text-left hover:scale-[1.01] transition">
@@ -1361,7 +1411,7 @@
                 <i data-lucide="bed-double" class="w-4 h-4 text-violet-500"></i>
               </div>
               <p class="text-xl font-bold text-[#272242] truncate">${escapeHtml(hotelText)}</p>
-              <p class="text-[11px] text-[#6e688a] mt-0.5">4 nights</p>
+              <p class="text-[11px] text-[#6e688a] mt-0.5">${state.accommodation.length} stay(s)</p>
             </button>
 
             <button onclick="switchTab('expenses')" class="frosted-panel rounded-2xl p-4 text-left hover:scale-[1.01] transition">
@@ -1427,7 +1477,7 @@
               <div>
                 <h3 class="text-2xl font-bold text-[#272242]">Things to Do</h3>
                 <p class="text-xs text-[#6e688a] mt-0.5">
-                  ${totalThings === 0 ? 'Your Budapest itinerary wishlist is ready for your ideas.' : `${totalThings} saved item(s) across places, activities & food.`}
+                  ${totalThings === 0 ? 'Your itinerary wishlist is ready for your ideas.' : `${totalThings} saved item(s) across places, activities & food.`}
                 </p>
               </div>
               <button onclick="switchTab('things')" class="px-5 py-3 rounded-full bg-[#272242] hover:bg-[#3a335f] text-white text-xs font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
@@ -1487,7 +1537,7 @@
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
             <div>
-              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">ITINERARY &nbsp;•&nbsp; JAN 11–15, 2027</p>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">ITINERARY &nbsp;•&nbsp; DAILY SCHEDULE</p>
               <h2 class="text-4xl font-bold text-[#272242]">Daily Plan</h2>
             </div>
             <button onclick="addDailyItem('${dailyFilter === 'All' ? TRIP_DAYS[0].key : dailyFilter}')" class="px-5 py-2.5 rounded-full bg-[#272242] hover:bg-[#3a335f] text-white text-xs font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
@@ -1635,7 +1685,12 @@
           </div>
 
           <div class="space-y-4">
-            ${state.flights.map((fl, idx) => `
+            ${state.flights.length === 0 ? `
+              <div class="frosted-panel rounded-[28px] p-8 text-center border border-dashed border-[#272242]/15">
+                <p class="text-sm font-semibold text-[#272242]">No flights added yet</p>
+                <p class="text-xs text-[#6e688a] mt-1 mb-4">Tap Add Flight above to enter your itinerary.</p>
+              </div>
+            ` : state.flights.map((fl, idx) => `
               <div class="${idx % 2 === 0 ? 'pastel-sky' : 'pastel-lavender'} rounded-[28px] p-6 shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                   <div class="flex items-center gap-2.5">
@@ -1690,7 +1745,9 @@
                 <h3 class="text-2xl font-bold text-[#272242]">Airport Parking</h3>
                 <button onclick="addParking()" class="text-xs font-semibold text-[#272242] hover:opacity-70 flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add</button>
               </div>
-              ${state.parking.map(pk => `
+              ${state.parking.length === 0 ? `
+                <div class="frosted-panel rounded-[28px] p-6 text-center text-xs text-[#6e688a] italic">No parking added yet.</div>
+              ` : state.parking.map(pk => `
                 <div class="frosted-panel rounded-[28px] p-6 space-y-4">
                   <div class="flex items-start justify-between gap-2">
                     <div>
@@ -1726,7 +1783,9 @@
                 <h3 class="text-2xl font-bold text-[#272242]">Lounge & Fast Track</h3>
                 <button onclick="addLounge()" class="text-xs font-semibold text-[#272242] hover:opacity-70 flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add</button>
               </div>
-              ${state.lounge.map(lg => `
+              ${state.lounge.length === 0 ? `
+                <div class="frosted-panel rounded-[28px] p-6 text-center text-xs text-[#6e688a] italic">No lounge info added yet.</div>
+              ` : state.lounge.map(lg => `
                 <div class="pastel-cream rounded-[28px] p-6 space-y-3 shadow-sm">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex items-center gap-3">
@@ -1842,7 +1901,7 @@
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
             <div>
-              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">STAY &nbsp;•&nbsp; BUDAPEST</p>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">STAY &nbsp;•&nbsp; LODGING</p>
               <h2 class="text-4xl font-bold text-[#272242]">Accommodation</h2>
             </div>
             <button onclick="addAccommodation()" class="frosted-pill px-4 py-2.5 rounded-full text-xs font-semibold text-[#272242] hover:bg-white transition flex items-center gap-2 self-start sm:self-center">
@@ -1850,7 +1909,12 @@
             </button>
           </div>
 
-          ${state.accommodation.map(acc => `
+          ${state.accommodation.length === 0 ? `
+            <div class="frosted-panel rounded-[28px] p-8 text-center border border-dashed border-[#272242]/15">
+              <p class="text-sm font-semibold text-[#272242]">No accommodation added yet</p>
+              <p class="text-xs text-[#6e688a] mt-1">Tap Add Stay above to save your hotel or hostel details.</p>
+            </div>
+          ` : state.accommodation.map(acc => `
             <div class="frosted-panel rounded-[28px] p-6 sm:p-8 space-y-6">
               <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-white/80 pb-5">
                 <div>
@@ -1998,7 +2062,7 @@
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
             <div>
-              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">WISHLIST &nbsp;•&nbsp; BUDAPEST</p>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">WISHLIST &nbsp;•&nbsp; IDEAS</p>
               <h2 class="text-4xl font-bold text-[#272242]">Things to Do</h2>
             </div>
             <button onclick="addThingItem('${thingsFilter === 'All' ? 'placesToSee' : thingsFilter}')" class="px-5 py-2.5 rounded-full bg-[#272242] hover:bg-[#3a335f] text-white text-xs font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
@@ -2674,7 +2738,7 @@
           ${state.notes.length === 0 ? `
             <div class="frosted-panel rounded-[28px] p-10 text-center border border-dashed border-[#272242]/15">
               <p class="text-lg font-bold text-[#272242]">No notes yet</p>
-              <p class="text-xs text-[#6e688a] mt-1 mb-5">Save quick reminders, transit tips, or anything you need for Budapest.</p>
+              <p class="text-xs text-[#6e688a] mt-1 mb-5">Save quick reminders, transit tips, or anything you need for your trip.</p>
               <button onclick="addGeneralNote()" class="frosted-pill px-5 py-2.5 rounded-full text-xs font-semibold text-[#272242] hover:bg-white transition">+ Add First Note</button>
             </div>
           ` : `
@@ -2731,6 +2795,113 @@
     });
 
     // =========================================================================
+    // MULTI-TRIP SWITCHER & NEW TRAVEL FUNCTIONS
+    // =========================================================================
+    function renderTripSwitcher() {
+      const select = document.getElementById('trip-switcher');
+      if (select) {
+        select.innerHTML = tripsList.map(t =>
+          `<option value="${escapeHtml(t.id)}" ${t.id === currentTripId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`
+        ).join('');
+      }
+
+      const active = tripsList.find(t => t.id === currentTripId);
+      if (active) {
+        const yearEl = document.querySelector('#sidebar h1');
+        const cityEl = document.querySelector('#sidebar h1 + p');
+        const mobYearEl = document.getElementById('mobile-header-year');
+        const mobCityEl = document.getElementById('mobile-header-city');
+        if (yearEl && active.year) yearEl.textContent = active.year;
+        if (cityEl && active.city) cityEl.textContent = active.city;
+        if (mobYearEl && active.year) mobYearEl.textContent = active.year;
+        if (mobCityEl && active.city) mobCityEl.textContent = active.city;
+        document.title = `${active.name} • Sina & Mercedes`;
+      }
+    }
+
+    window.handleTripSwitch = (tripId) => {
+      if (!tripId || tripId === currentTripId) return;
+      currentTripId = tripId;
+      localStorage.setItem(ACTIVE_TRIP_KEY, currentTripId);
+
+      if (!IS_DEMO_MODE && db && auth && auth.currentUser) {
+        attachTripListener(currentTripId);
+      } else {
+        const saved = localStorage.getItem(`${STORAGE_KEY}_${currentTripId}`);
+        state = saved ? normalizeState(JSON.parse(saved)) : createEmptyTripData(tripId, tripId, '', '');
+        renderTripSwitcher();
+        renderAll();
+      }
+      showToast('Switched travel plan');
+    };
+
+    window.openNewTripModal = () => {
+      openModal('Create New Travel', [
+        { name: 'name', label: 'Trip Name', placeholder: 'e.g. Tokyo 2027', required: true },
+        { name: 'city', label: 'Destination City', placeholder: 'e.g. Tokyo', required: true },
+        { name: 'year', label: 'Year', placeholder: 'e.g. 2027', value: '2027', required: true },
+        { name: 'dateRange', label: 'Dates (optional)', placeholder: 'e.g. May 10–18, 2027' }
+      ], async (data) => {
+        const slug = data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'trip';
+        const newId = `${slug}-${Date.now().toString(36).slice(-4)}`;
+        const newEntry = {
+          id: newId,
+          name: data.name,
+          city: data.city,
+          year: data.year,
+          dateRange: data.dateRange
+        };
+        const emptyData = createEmptyTripData(data.name, data.city, data.year, data.dateRange);
+
+        tripsList.push(newEntry);
+        currentTripId = newId;
+        localStorage.setItem(ACTIVE_TRIP_KEY, currentTripId);
+        state = emptyData;
+
+        if (!IS_DEMO_MODE && db && auth && auth.currentUser) {
+          await tripsIndexRef.set({ list: tripsList });
+          await db.collection('trips').doc(newId).set(emptyData);
+          attachTripListener(newId);
+        } else {
+          localStorage.setItem(`${STORAGE_KEY}_${newId}`, JSON.stringify(emptyData));
+          renderTripSwitcher();
+          renderAll();
+        }
+        showToast(`Created empty plan: ${data.name}`);
+      });
+    };
+
+    function attachTripListener(tripId) {
+      if (!db) return;
+      tripDocRef = db.collection('trips').doc(tripId);
+      if (firestoreUnsubscribe) firestoreUnsubscribe();
+      updateSyncIndicator('Loading trip...', 'amber');
+
+      firestoreUnsubscribe = tripDocRef.onSnapshot((doc) => {
+        if (doc.exists) {
+          isRemoteUpdate = true;
+          state = normalizeState(doc.data());
+          localStorage.setItem(`${STORAGE_KEY}_${currentTripId}`, JSON.stringify(state));
+          updateSyncIndicator('Synced to cloud', 'emerald');
+          renderTripSwitcher();
+          renderAll();
+          isRemoteUpdate = false;
+        } else {
+          tripDocRef.set(state)
+            .then(() => {
+              updateSyncIndicator('Synced to cloud', 'emerald');
+              renderTripSwitcher();
+              renderAll();
+            })
+            .catch(err => console.error('Initial trip seed failed:', err));
+        }
+      }, (err) => {
+        console.error('Firestore listener error:', err);
+        updateSyncIndicator('Cloud read error', 'rose');
+      });
+    }
+
+    // =========================================================================
     // FIREBASE AUTH & FIRESTORE REAL-TIME SYNC
     // =========================================================================
     function initFirebaseOrDemo() {
@@ -2741,6 +2912,7 @@
         if (authOverlay) authOverlay.classList.add('hidden');
         if (signOutBtn) signOutBtn.classList.add('hidden');
         updateSyncIndicator('Preview Mode • Local Save', 'emerald');
+        renderTripSwitcher();
         switchTab('trip');
         return;
       }
@@ -2749,7 +2921,6 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         auth = firebase.auth();
         db = firebase.firestore();
-        tripDocRef = db.collection('trips').doc('budapest-2027');
 
         if (signOutBtn) signOutBtn.classList.remove('hidden');
 
@@ -2758,24 +2929,21 @@
             if (authOverlay) authOverlay.classList.add('hidden');
             updateSyncIndicator('Connecting...', 'amber');
 
-            if (firestoreUnsubscribe) firestoreUnsubscribe();
-            firestoreUnsubscribe = tripDocRef.onSnapshot((doc) => {
-              if (doc.exists) {
-                isRemoteUpdate = true;
-                state = normalizeState(doc.data());
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                updateSyncIndicator('Synced to cloud', 'emerald');
-                renderAll();
-                isRemoteUpdate = false;
+            tripsIndexRef = db.collection('trips').doc('_index');
+            tripsIndexRef.get().then((idxDoc) => {
+              if (idxDoc.exists && Array.isArray(idxDoc.data().list) && idxDoc.data().list.length > 0) {
+                tripsList = idxDoc.data().list;
               } else {
-                // First time setup: seed Firestore with current state
-                tripDocRef.set(state)
-                  .then(() => updateSyncIndicator('Synced to cloud', 'emerald'))
-                  .catch(err => console.error('Initial seed failed:', err));
+                tripsIndexRef.set({ list: tripsList });
               }
-            }, (err) => {
-              console.error('Firestore listener error:', err);
-              updateSyncIndicator('Cloud read error', 'rose');
+              if (!tripsList.some(t => t.id === currentTripId)) {
+                currentTripId = tripsList[0].id;
+              }
+              renderTripSwitcher();
+              attachTripListener(currentTripId);
+            }).catch(() => {
+              renderTripSwitcher();
+              attachTripListener(currentTripId);
             });
 
             switchTab(currentTab || 'trip');
@@ -2811,6 +2979,7 @@
         console.error('Firebase init failed, falling back to local mode:', err);
         if (authOverlay) authOverlay.classList.add('hidden');
         updateSyncIndicator('Local Save (Firebase error)', 'amber');
+        renderTripSwitcher();
         switchTab('trip');
       }
     }
