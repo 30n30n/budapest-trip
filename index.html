@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2027 Budapest • Sina & Mercedes</title>
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" type="image/png" href="icon.png">
-<meta name="apple-mobile-web-app-title" content="Budapest">
-<meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <meta name="apple-mobile-web-app-title" content="Budapest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
 
   <!-- iOS Home Screen / Web App Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -40,6 +40,9 @@
 
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- QR Code Generator CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <!-- Firebase Compat SDKs (App, Auth, Firestore) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -655,6 +658,16 @@
           <span class="flex items-center gap-3"><i data-lucide="backpack" class="w-4 h-4"></i><span>Packing</span></span>
           <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
         </button>
+
+        <button data-tab="bookings" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+          <span class="flex items-center gap-3"><i data-lucide="ticket" class="w-4 h-4"></i><span>Bookings</span></span>
+          <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
+        </button>
+
+        <button data-tab="notes" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium">
+          <span class="flex items-center gap-3"><i data-lucide="notebook-pen" class="w-4 h-4"></i><span>Notes</span></span>
+          <span class="active-dot w-1.5 h-1.5 rounded-full bg-[#272242]"></span>
+        </button>
       </nav>
     </div>
 
@@ -688,6 +701,8 @@
     <section id="page-things" class="page-section"></section>
     <section id="page-expenses" class="page-section"></section>
     <section id="page-packing" class="page-section"></section>
+    <section id="page-bookings" class="page-section"></section>
+    <section id="page-notes" class="page-section"></section>
   </main>
 
   <!-- Universal Edit / Add Modal -->
@@ -729,7 +744,7 @@
 
   <script>
     // =========================================================================
-    // CONSTANTS & STRICT REAL USER DATA
+    // CONSTANTS & PLACEHOLDER DEFAULTS (REAL DATA STORED IN FIRESTORE)
     // =========================================================================
     const STORAGE_KEY = 'bp_planner_ios_v1';
 
@@ -791,7 +806,7 @@
           id: 'fl_outbound',
           type: 'Outbound',
           airline: 'Ryanair',
-          flightNo: 'FR1619',
+          flightNo: 'FRXXXX',
           origin: 'Turin',
           originCode: 'TRN',
           destination: 'Budapest',
@@ -799,16 +814,16 @@
           date: '11/01/2027',
           departure: '15:45',
           arrival: '17:35',
-          bookingRef: 'Q7B44Q',
-          passengers: 'Sina Arzany & Mersedeh Zehtaban',
+          bookingRef: 'XXXXXX',
+          passengers: 'Traveler 1 & Traveler 2',
           checkedIn: false,
-          notes: '€89.96 paid with Amex ending in 1009'
+          notes: ''
         },
         {
           id: 'fl_return',
           type: 'Return',
           airline: 'Ryanair',
-          flightNo: 'FR1618',
+          flightNo: 'FRXXXX',
           origin: 'Budapest',
           originCode: 'BUD',
           destination: 'Turin',
@@ -816,8 +831,8 @@
           date: '15/01/2027',
           departure: '20:25',
           arrival: '22:15',
-          bookingRef: 'Q7B44Q',
-          passengers: 'Sina Arzany & Mersedeh Zehtaban',
+          bookingRef: 'XXXXXX',
+          passengers: 'Traveler 1 & Traveler 2',
           checkedIn: false,
           notes: ''
         }
@@ -825,86 +840,60 @@
       parking: [
         {
           id: 'pk_1',
-          provider: 'P-C Low Cost Torino Airport (via Parkos)',
-          bookingNumber: 'FM789F',
-          pinCode: 'C0A511',
-          address: 'Str. S. Maurizio, 12, 10072 Caselle torinese TO',
-          type: 'Outside, 4-minute walk to terminal • 5 days',
-          phone: '+39 011 5676361, +39 011 5676362',
-          cost: '€39.00 (5 days, paid upfront)'
+          provider: 'Airport Parking',
+          bookingNumber: 'XXXXXX',
+          pinCode: 'XXXXXX',
+          address: 'Turin Airport',
+          type: '5 days',
+          phone: '',
+          cost: ''
         }
       ],
       lounge: [
         {
           id: 'lg_1',
-          title: 'Amex Lounge & Fast Track',
-          access: 'Amex card access for both Sina and Mercedes',
+          title: 'Lounge & Fast Track',
+          access: 'Card access for travelers',
           notes: ''
         }
       ],
       accommodation: [
         {
           id: 'acc_1',
-          name: 'Avenue Hostel',
-          location: '1067 Budapest, Oktogon tér 4., Hungary',
-          phone: '+36704106135',
+          name: 'Budapest Stay',
+          location: 'Budapest, Hungary',
+          phone: '',
           checkIn: 'Monday, Jan 11, 2027 (from 2:00 PM)',
           checkOut: 'Friday, Jan 15, 2027 (until 11:00 AM)',
           stay: '4 nights, 2 adults',
-          roomType: '2 beds in 8-Bed Mixed Capsule-Style Dormitory Room with Private Bathroom',
-          breakfast: 'Included in final price',
-          cancellation: 'Non-refundable',
-          priceBreakdown: '€88.42 paid (€81.12 beds + €3.25 city tax + €4.06 other tax)'
+          roomType: '',
+          breakfast: '',
+          cancellation: '',
+          priceBreakdown: ''
         }
       ],
       accommodationNotes: [],
-      // Empty by default — zero sample data
       placesToSee: [],
       activities: [],
       foodToTry: [],
-      // Exact confirmed expenses (Total: €217.38)
-      expenses: [
-        {
-          id: 'exp_flight',
-          title: 'Ryanair Flights (TRN-BUD-TRN)',
-          category: 'Flights',
-          amount: 89.96,
-          date: '2026-12-28',
-          notes: 'Booking Ref Q7B44Q • Amex ending in 1009'
-        },
-        {
-          id: 'exp_parking',
-          title: 'P-C Low Cost Parking (5 days)',
-          category: 'Parking',
-          amount: 39.00,
-          date: '2026-12-28',
-          notes: 'Booking # FM789F • PIN C0A511 • paid upfront'
-        },
-        {
-          id: 'exp_hotel',
-          title: 'Avenue Hostel (4 nights incl. taxes)',
-          category: 'Accommodation',
-          amount: 88.42,
-          date: '2026-12-28',
-          notes: '€81.12 beds + €3.25 city tax + €4.06 other tax'
-        }
-      ],
-      // Empty by default — zero sample data
-      packing: []
+      expenses: [],
+      packing: [],
+      bookings: [],
+      notes: []
     };
 
     // =========================================================================
-    // FIREBASE CONFIGURATION (PASTE YOUR REAL KEYS HERE BEFORE GITHUB UPLOAD)
+    // FIREBASE CONFIGURATION
     // =========================================================================
-   const firebaseConfig = {
-  apiKey: "AIzaSyAKVCciksaAz7CcdRtXFzAqkm5s7sx4-Uw",
-  authDomain: "budapest-planner.firebaseapp.com",
-  projectId: "budapest-planner",
-  storageBucket: "budapest-planner.firebasestorage.app",
-  messagingSenderId: "685364934277",
-  appId: "1:685364934277:web:9d7fd778afb7293af41bec",
-  measurementId: "G-J5JY5ZK13H"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyAKVCciksaAz7CcdRtXFzAqkm5s7sx4-Uw",
+      authDomain: "budapest-planner.firebaseapp.com",
+      projectId: "budapest-planner",
+      storageBucket: "budapest-planner.firebasestorage.app",
+      messagingSenderId: "685364934277",
+      appId: "1:685364934277:web:9d7fd778afb7293af41bec",
+      measurementId: "G-J5JY5ZK13H"
+    };
 
     const IS_DEMO_MODE = !firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_API_KEY";
     let db = null;
@@ -958,7 +947,9 @@
         activities: Array.isArray(parsed.activities) ? parsed.activities : [],
         foodToTry: Array.isArray(parsed.foodToTry) ? parsed.foodToTry : [],
         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : DEFAULT_DATA.expenses,
-        packing: Array.isArray(parsed.packing) ? parsed.packing : []
+        packing: Array.isArray(parsed.packing) ? parsed.packing : [],
+        bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+        notes: Array.isArray(parsed.notes) ? parsed.notes : []
       };
     }
 
@@ -1158,6 +1149,8 @@
       renderThingsPage();
       renderExpensesPage();
       renderPackingPage();
+      renderBookingsPage();
+      renderNotesPage();
       if (typeof lucide !== 'undefined' && lucide.createIcons) {
         lucide.createIcons();
       }
@@ -1236,7 +1229,9 @@
       const countdown = getFlightCountdownDetails();
 
       const flightText = state.flights.length ? `${state.flights[0].originCode} ⇄ ${state.flights[0].destCode}` : 'None';
-      const parkText = state.parking.length ? 'P-C Low Cost' : 'None';
+      const flightRef = state.flights.length && state.flights[0].bookingRef ? state.flights[0].bookingRef : '—';
+      const flightNo = state.flights.length && state.flights[0].flightNo ? state.flights[0].flightNo : 'Flight';
+      const parkText = state.parking.length ? (state.parking[0].provider || 'Parking') : 'None';
       const hotelText = state.accommodation.length ? state.accommodation[0].name : 'None';
 
       container.innerHTML = `
@@ -1275,7 +1270,7 @@
                 </div>
                 <div>
                   <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Boarding Countdown</p>
-                  <p class="text-sm font-bold text-[#272242]">Flight FR1619 &nbsp;•&nbsp; Ref: <span class="font-mono">Q7B44Q</span></p>
+                  <p class="text-sm font-bold text-[#272242]">Flight ${escapeHtml(flightNo)} &nbsp;•&nbsp; Ref: <span class="font-mono">${escapeHtml(flightRef)}</span></p>
                 </div>
               </div>
               <div class="flex items-center gap-2 self-start sm:self-center">
@@ -1330,7 +1325,7 @@
                 <i data-lucide="plane" class="w-4 h-4 text-indigo-500"></i>
               </div>
               <p class="text-xl font-bold text-[#272242]">${escapeHtml(flightText)}</p>
-              <p class="text-[11px] text-[#6e688a] mt-0.5">Ryanair • Q7B44Q</p>
+              <p class="text-[11px] text-[#6e688a] mt-0.5">Ref: ${escapeHtml(flightRef)}</p>
             </button>
 
             <button onclick="switchTab('flights')" class="frosted-panel rounded-2xl p-4 text-left hover:scale-[1.01] transition">
@@ -1339,7 +1334,7 @@
                 <i data-lucide="car" class="w-4 h-4 text-teal-600"></i>
               </div>
               <p class="text-xl font-bold text-[#272242] truncate">${escapeHtml(parkText)}</p>
-              <p class="text-[11px] text-[#6e688a] mt-0.5">PIN: C0A511 • 5 days</p>
+              <p class="text-[11px] text-[#6e688a] mt-0.5">5 days</p>
             </button>
 
             <button onclick="switchTab('accommodation')" class="frosted-panel rounded-2xl p-4 text-left hover:scale-[1.01] transition">
@@ -1348,7 +1343,7 @@
                 <i data-lucide="bed-double" class="w-4 h-4 text-violet-500"></i>
               </div>
               <p class="text-xl font-bold text-[#272242] truncate">${escapeHtml(hotelText)}</p>
-              <p class="text-[11px] text-[#6e688a] mt-0.5">Oktogon tér 4. • Breakfast incl.</p>
+              <p class="text-[11px] text-[#6e688a] mt-0.5">4 nights</p>
             </button>
 
             <button onclick="switchTab('expenses')" class="frosted-panel rounded-2xl p-4 text-left hover:scale-[1.01] transition">
@@ -1683,7 +1678,7 @@
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
             <div>
-              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">STAY &nbsp;•&nbsp; OKTOGON</p>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">STAY &nbsp;•&nbsp; BUDAPEST</p>
               <h2 class="text-4xl font-bold text-[#272242]">Accommodation</h2>
             </div>
             <button onclick="addAccommodation()" class="frosted-pill px-4 py-2.5 rounded-full text-xs font-semibold text-[#272242] hover:bg-white transition flex items-center gap-2 self-start sm:self-center">
@@ -1727,25 +1722,25 @@
               <div class="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8 text-sm">
                 <div>
                   <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6e688a]">Room Type</p>
-                  <p class="text-[#272242] mt-0.5">${escapeHtml(acc.roomType)}</p>
+                  <p class="text-[#272242] mt-0.5">${escapeHtml(acc.roomType || '—')}</p>
                 </div>
                 <div>
                   <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6e688a]">Breakfast</p>
                   <p class="text-emerald-700 font-semibold mt-0.5 flex items-center gap-1.5">
-                    <i data-lucide="coffee" class="w-4 h-4"></i> ${escapeHtml(acc.breakfast)}
+                    <i data-lucide="coffee" class="w-4 h-4"></i> ${escapeHtml(acc.breakfast || '—')}
                   </p>
                 </div>
                 <div>
                   <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6e688a]">Phone</p>
-                  <p class="text-[#272242] font-mono text-xs mt-0.5">${escapeHtml(acc.phone)}</p>
+                  <p class="text-[#272242] font-mono text-xs mt-0.5">${escapeHtml(acc.phone || '—')}</p>
                 </div>
                 <div>
                   <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6e688a]">Cancellation Policy</p>
-                  <p class="text-rose-600 font-semibold text-xs mt-0.5">${escapeHtml(acc.cancellation)}</p>
+                  <p class="text-rose-600 font-semibold text-xs mt-0.5">${escapeHtml(acc.cancellation || '—')}</p>
                 </div>
                 <div class="md:col-span-2 p-4 rounded-2xl bg-white/65 border border-white">
                   <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6e688a]">Cost Breakdown</p>
-                  <p class="text-[#272242] font-medium mt-1">${escapeHtml(acc.priceBreakdown)}</p>
+                  <p class="text-[#272242] font-medium mt-1">${escapeHtml(acc.priceBreakdown || '—')}</p>
                 </div>
               </div>
             </div>
@@ -2344,6 +2339,230 @@
     window.deletePackingItem = (id) => confirmAction('Delete this packing item?', () => {
       state.packing = state.packing.filter(x => x.id !== id);
       saveState('Packing item deleted');
+      renderAll();
+    });
+
+    // =========================================================================
+    // PAGE 7: BOOKINGS & QR TICKETS (SAVED PRIVATELY IN FIRESTORE)
+    // =========================================================================
+    function renderBookingsPage() {
+      const container = document.getElementById('page-bookings');
+      if (!container) return;
+      if (!Array.isArray(state.bookings)) state.bookings = [];
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">TICKETS &nbsp;•&nbsp; QR CODES</p>
+              <h2 class="text-4xl font-bold text-[#272242]">Bookings</h2>
+            </div>
+            <button onclick="addBooking()" class="px-5 py-2.5 rounded-full bg-[#272242] hover:bg-[#3a335f] text-white text-xs font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Booking
+            </button>
+          </div>
+
+          ${state.bookings.length === 0 ? `
+            <div class="frosted-panel rounded-[28px] p-10 text-center border border-dashed border-[#272242]/15">
+              <p class="text-lg font-bold text-[#272242]">No bookings added yet</p>
+              <p class="text-xs text-[#6e688a] mt-1 mb-5">Add your tickets with dates, addresses, and QR codes (saved privately in Firestore).</p>
+              <button onclick="addBooking()" class="frosted-pill px-5 py-2.5 rounded-full text-xs font-semibold text-[#272242] hover:bg-white transition">+ Add First Booking</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 gap-5">
+              ${state.bookings.map((b, idx) => {
+                const codes = (b.qrCodes || '').split(',').map(s => s.trim()).filter(Boolean);
+                return `
+                  <div class="${PASTEL_CLASSES[idx % PASTEL_CLASSES.length]} rounded-[28px] p-6 space-y-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                      <div>
+                        ${b.bookingId ? `<p class="text-[11px] font-bold uppercase tracking-wider text-[#5e587a]">Booking ID: <span class="font-mono text-[#272242]">${escapeHtml(b.bookingId)}</span></p>` : ''}
+                        <h3 class="text-2xl sm:text-3xl font-bold text-[#272242] mt-0.5">${escapeHtml(b.title)}</h3>
+                        ${b.ticketType ? `<p class="text-xs font-semibold text-[#4d4766] mt-1">${escapeHtml(b.ticketType)}</p>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="editBooking('${b.id}')" class="px-3.5 py-1.5 rounded-full bg-white/80 hover:bg-white text-xs font-semibold text-[#272242] shadow-sm transition flex items-center gap-1.5">
+                          <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                        </button>
+                        <button onclick="deleteBooking('${b.id}')" class="p-2 rounded-full bg-white/80 hover:bg-rose-500 hover:text-white text-[#5e587a] shadow-sm transition">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#272242]">
+                      ${b.date ? `
+                        <div class="p-3.5 rounded-2xl bg-white/75 border border-white flex items-center gap-2.5">
+                          <i data-lucide="calendar" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                          <div>
+                            <p class="text-[10px] uppercase tracking-wider text-[#6e688a] font-semibold">Date & Time</p>
+                            <p class="font-semibold">${escapeHtml(b.date)} ${b.time ? `• ${escapeHtml(b.time)}` : ''}</p>
+                          </div>
+                        </div>` : ''}
+                      ${b.address ? `
+                        <div class="p-3.5 rounded-2xl bg-white/75 border border-white flex items-center gap-2.5">
+                          <i data-lucide="map-pin" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                          <div>
+                            <p class="text-[10px] uppercase tracking-wider text-[#6e688a] font-semibold">Address</p>
+                            <p class="font-semibold">${escapeHtml(b.address)}</p>
+                          </div>
+                        </div>` : ''}
+                    </div>
+
+                    ${b.notes ? `
+                      <div class="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-xs text-amber-900 font-medium flex items-start gap-2">
+                        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                        <span>${escapeHtml(b.notes)}</span>
+                      </div>` : ''}
+
+                    ${codes.length > 0 ? `
+                      <div class="bg-white rounded-3xl p-5 border border-white/90 shadow-inner">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-[#6e688a] text-center mb-4">Scan at Entrance</p>
+                        <div class="flex flex-wrap items-center justify-center gap-6">
+                          ${codes.map((code, cIdx) => `
+                            <div class="flex flex-col items-center gap-2">
+                              <div id="qr-${b.id}-${cIdx}" class="p-2.5 bg-white rounded-2xl border border-slate-100 shadow-sm"></div>
+                              <span class="font-mono text-xs font-bold text-[#272242]">${escapeHtml(code)}</span>
+                            </div>
+                          `).join('')}
+                        </div>
+                      </div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+
+      // Render QR codes safely after DOM updates
+      if (typeof QRCode !== 'undefined') {
+        state.bookings.forEach(b => {
+          const codes = (b.qrCodes || '').split(',').map(s => s.trim()).filter(Boolean);
+          codes.forEach((code, cIdx) => {
+            const el = document.getElementById(`qr-${b.id}-${cIdx}`);
+            if (el) {
+              el.innerHTML = '';
+              new QRCode(el, { text: code, width: 132, height: 132, colorDark: "#1e1b38", colorLight: "#ffffff" });
+            }
+          });
+        });
+      }
+    }
+
+    window.addBooking = () => openModal('Add Booking', [
+      { name: 'title', label: 'Venue / Event Name', placeholder: 'e.g. Széchenyi Spa Entry Tickets', required: true },
+      { name: 'bookingId', label: 'Booking ID', placeholder: 'e.g. 36205974' },
+      { name: 'ticketType', label: 'Ticket Type', placeholder: 'e.g. Early Bird Full-Day with Locker' },
+      { name: 'date', label: 'Date', placeholder: 'e.g. Wed, Jan 13, 2027' },
+      { name: 'time', label: 'Time / Hours', placeholder: 'e.g. 07:00am – 08:00pm (enter before 9am)' },
+      { name: 'address', label: 'Address', placeholder: 'e.g. Állatkerti krt. 9-11, Budapest' },
+      { name: 'qrCodes', label: 'QR Ticket Codes (comma separated)', placeholder: 'e.g. CODE-1, CODE-2' },
+      { name: 'notes', label: 'Important Notes', type: 'textarea', placeholder: 'Entry rules, cancellation info, etc.' }
+    ], (data) => {
+      if (!Array.isArray(state.bookings)) state.bookings = [];
+      state.bookings.unshift({ id: generateId('bk'), ...data });
+      saveState('Booking added');
+      renderAll();
+    });
+
+    window.editBooking = (id) => {
+      const b = (state.bookings || []).find(x => x.id === id);
+      if (!b) return;
+      openModal('Edit Booking', [
+        { name: 'title', label: 'Venue / Event Name', value: b.title, required: true },
+        { name: 'bookingId', label: 'Booking ID', value: b.bookingId },
+        { name: 'ticketType', label: 'Ticket Type', value: b.ticketType },
+        { name: 'date', label: 'Date', value: b.date },
+        { name: 'time', label: 'Time / Hours', value: b.time },
+        { name: 'address', label: 'Address', value: b.address },
+        { name: 'qrCodes', label: 'QR Ticket Codes (comma separated)', value: b.qrCodes },
+        { name: 'notes', label: 'Important Notes', type: 'textarea', value: b.notes }
+      ], (data) => { Object.assign(b, data); saveState('Booking updated'); renderAll(); });
+    };
+
+    window.deleteBooking = (id) => confirmAction('Delete this booking?', () => {
+      state.bookings = (state.bookings || []).filter(x => x.id !== id);
+      saveState('Booking deleted');
+      renderAll();
+    });
+
+    // =========================================================================
+    // PAGE 8: NOTES (SAVED PRIVATELY IN FIRESTORE)
+    // =========================================================================
+    function renderNotesPage() {
+      const container = document.getElementById('page-notes');
+      if (!container) return;
+      if (!Array.isArray(state.notes)) state.notes = [];
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5e587a] mb-2">TRIP MEMOS &nbsp;•&nbsp; REMINDERS</p>
+              <h2 class="text-4xl font-bold text-[#272242]">Notes</h2>
+            </div>
+            <button onclick="addGeneralNote()" class="px-5 py-2.5 rounded-full bg-[#272242] hover:bg-[#3a335f] text-white text-xs font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Note
+            </button>
+          </div>
+
+          ${state.notes.length === 0 ? `
+            <div class="frosted-panel rounded-[28px] p-10 text-center border border-dashed border-[#272242]/15">
+              <p class="text-lg font-bold text-[#272242]">No notes yet</p>
+              <p class="text-xs text-[#6e688a] mt-1 mb-5">Save quick reminders, transit tips, or anything you need for Budapest.</p>
+              <button onclick="addGeneralNote()" class="frosted-pill px-5 py-2.5 rounded-full text-xs font-semibold text-[#272242] hover:bg-white transition">+ Add First Note</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${state.notes.map((n, idx) => `
+                <div class="${PASTEL_CLASSES[idx % PASTEL_CLASSES.length]} rounded-3xl p-5 flex flex-col justify-between gap-3 shadow-sm">
+                  <div>
+                    <h3 class="text-lg font-bold text-[#272242]">${escapeHtml(n.title)}</h3>
+                    <p class="text-xs text-[#4d4766] mt-2 whitespace-pre-wrap leading-relaxed">${escapeHtml(n.body)}</p>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t border-white/50">
+                    <span class="text-[10px] font-medium text-[#6e688a]">${escapeHtml(n.date || '')}</span>
+                    <div class="flex items-center gap-1">
+                      <button onclick="editGeneralNote('${n.id}')" class="p-1.5 rounded-lg bg-white/60 hover:bg-white text-[#4c4666] transition"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button onclick="deleteGeneralNote('${n.id}')" class="p-1.5 rounded-lg bg-white/60 hover:bg-rose-500 hover:text-white text-[#4c4666] transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    window.addGeneralNote = () => openModal('Add Note', [
+      { name: 'title', label: 'Title', required: true },
+      { name: 'body', label: 'Note', type: 'textarea', rows: 5, required: true }
+    ], (data) => {
+      if (!Array.isArray(state.notes)) state.notes = [];
+      state.notes.unshift({
+        id: generateId('note'),
+        title: data.title,
+        body: data.body,
+        date: new Date().toISOString().split('T')[0]
+      });
+      saveState('Note saved');
+      renderAll();
+    });
+
+    window.editGeneralNote = (id) => {
+      const n = (state.notes || []).find(x => x.id === id);
+      if (!n) return;
+      openModal('Edit Note', [
+        { name: 'title', label: 'Title', value: n.title, required: true },
+        { name: 'body', label: 'Note', type: 'textarea', rows: 5, value: n.body, required: true }
+      ], (data) => { Object.assign(n, data); saveState('Note updated'); renderAll(); });
+    };
+
+    window.deleteGeneralNote = (id) => confirmAction('Delete this note?', () => {
+      state.notes = (state.notes || []).filter(x => x.id !== id);
+      saveState('Note deleted');
       renderAll();
     });
 
