@@ -273,10 +273,11 @@ let thingsFilter = 'All';
 let expenseFilter = 'All';
 let packingFilter = 'All';
 let expenseChart = null;
+let lastWeatherCity = '';
 
 const DEFAULT_WEATHER = {
   city: '',
-  updated: 'Tap Refresh live',
+  updated: 'Loading forecast...',
   currentTemp: '—',
   feelsLike: '—',
   condition: 'Live forecast',
@@ -427,52 +428,58 @@ function getActiveCityName() {
 function renderCityBackground() {
   const el = document.getElementById('bg-city');
   if (!el) return;
-  const city = getActiveCityName().toLowerCase();
+  const rawCity = getActiveCityName();
+  const city = rawCity.toLowerCase();
+  const label = escapeHtml(rawCity.toUpperCase());
 
   if (city.includes('budapest')) {
     el.innerHTML = `
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="1060" cy="240" r="76" fill="#fffaf0" fill-opacity="0.72"/>
-        <path d="M0 730 Q 220 540 480 640 T 980 630 T 1440 570 L 1440 900 L 0 900 Z" fill="#d8ccf2" fill-opacity="0.45"/>
-        <g fill="#cbbde8" fill-opacity="0.62">
-          <rect x="860" y="655" width="430" height="75" rx="6"/>
-          <path d="M1015 655 Q1075 510 1135 655 Z"/>
-          <rect x="1068" y="500" width="14" height="32" rx="4"/>
-          <polygon points="885,655 897,595 909,655"/>
-          <polygon points="945,655 959,570 973,655"/>
-          <polygon points="1177,655 1191,570 1205,655"/>
-          <polygon points="1241,655 1253,595 1265,655"/>
+        <text x="54%" y="260" text-anchor="middle" fill="#6353a8" fill-opacity="0.09" font-size="155" font-weight="800" letter-spacing="18" font-family="Plus Jakarta Sans, Inter, sans-serif">${label}</text>
+        <circle cx="1100" cy="220" r="95" fill="#fde3a7" fill-opacity="0.6"/>
+        <circle cx="1100" cy="220" r="62" fill="#fffaf0" fill-opacity="0.88"/>
+        <path d="M0 720 Q 220 530 480 630 T 980 620 T 1440 560 L 1440 900 L 0 900 Z" fill="#b9a3e8" fill-opacity="0.48"/>
+        <g fill="#8c75c7" fill-opacity="0.68">
+          <rect x="820" y="645" width="460" height="85" rx="6"/>
+          <path d="M985 645 Q1050 485 1115 645 Z"/>
+          <rect x="1042" y="472" width="16" height="36" rx="4"/>
+          <polygon points="845,645 860,575 875,645"/>
+          <polygon points="910,645 926,548 942,645"/>
+          <polygon points="1160,645 1176,548 1192,645"/>
+          <polygon points="1225,645 1240,575 1255,645"/>
         </g>
-        <path d="M0 730 Q360 715 720 735 T1440 725 L 1440 900 L 0 900 Z" fill="#c2e0fb" fill-opacity="0.5"/>
+        <path d="M0 728 Q360 708 720 732 T1440 720 L 1440 900 L 0 900 Z" fill="#9bcdf8" fill-opacity="0.58"/>
       </svg>`;
   } else if (city.includes('barcelona')) {
     el.innerHTML = `
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="1100" cy="210" r="95" fill="#fde3a7" fill-opacity="0.55"/>
-        <circle cx="1100" cy="210" r="56" fill="#fffaf0" fill-opacity="0.8"/>
-        <path d="M0 730 Q 260 560 580 680 T 1180 660 T 1440 600 L 1440 900 L 0 900 Z" fill="#f9d8e0" fill-opacity="0.45"/>
-        <g fill="#d9cef2" fill-opacity="0.72">
-          <rect x="860" y="640" width="220" height="100" rx="8"/>
-          <polygon points="885,640 902,485 919,640"/>
-          <polygon points="920,640 940,430 960,640"/>
-          <polygon points="955,640 978,365 1001,640"/>
-          <polygon points="996,640 1018,430 1040,640"/>
-          <polygon points="1032,640 1048,490 1064,640"/>
-          <circle cx="978" cy="358" r="7" fill="#fffaf0"/>
+        <text x="54%" y="255" text-anchor="middle" fill="#b86b86" fill-opacity="0.10" font-size="145" font-weight="800" letter-spacing="16" font-family="Plus Jakarta Sans, Inter, sans-serif">${label}</text>
+        <circle cx="1110" cy="200" r="108" fill="#fcd88c" fill-opacity="0.62"/>
+        <circle cx="1110" cy="200" r="64" fill="#fffaf0" fill-opacity="0.9"/>
+        <path d="M0 725 Q 260 540 580 665 T 1180 645 T 1440 585 L 1440 900 L 0 900 Z" fill="#f3b6c6" fill-opacity="0.48"/>
+        <g fill="#9f89d8" fill-opacity="0.72">
+          <rect x="850" y="630" width="240" height="110" rx="8"/>
+          <polygon points="878,630 898,465 918,630"/>
+          <polygon points="918,630 940,405 962,630"/>
+          <polygon points="958,630 982,335 1006,630"/>
+          <polygon points="1002,630 1024,405 1046,630"/>
+          <polygon points="1042,630 1060,468 1078,630"/>
+          <circle cx="982" cy="326" r="9" fill="#fffaf0"/>
         </g>
-        <path d="M0 740 Q360 715 720 745 T1440 725 L 1440 900 L 0 900 Z" fill="#b9dcfb" fill-opacity="0.52"/>
-        <g stroke="#ffffff" stroke-opacity="0.6" stroke-width="2.5" stroke-linecap="round">
-          <path d="M180 790 Q240 780 300 790"/>
-          <path d="M560 815 Q630 805 700 815"/>
-          <path d="M980 795 Q1050 785 1120 795"/>
+        <path d="M0 735 Q360 708 720 740 T1440 718 L 1440 900 L 0 900 Z" fill="#8dc5f8" fill-opacity="0.58"/>
+        <g stroke="#ffffff" stroke-opacity="0.72" stroke-width="3" stroke-linecap="round">
+          <path d="M180 788 Q245 776 310 788"/>
+          <path d="M560 812 Q635 800 710 812"/>
+          <path d="M980 792 Q1055 780 1130 792"/>
         </g>
       </svg>`;
   } else {
     el.innerHTML = `
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="1080" cy="230" r="80" fill="#fde3a7" fill-opacity="0.5"/>
-        <path d="M0 740 Q 320 550 640 690 T 1280 620 L 1440 660 L 1440 900 L 0 900 Z" fill="#d8ccf2" fill-opacity="0.42"/>
-        <path d="M0 760 Q 400 710 800 760 T 1440 730 L 1440 900 L 0 900 Z" fill="#c2e0fb" fill-opacity="0.45"/>
+        <text x="54%" y="255" text-anchor="middle" fill="#6353a8" fill-opacity="0.09" font-size="145" font-weight="800" letter-spacing="16" font-family="Plus Jakarta Sans, Inter, sans-serif">${label}</text>
+        <circle cx="1090" cy="220" r="92" fill="#fcd88c" fill-opacity="0.56"/>
+        <path d="M0 730 Q 320 535 640 680 T 1280 605 L 1440 645 L 1440 900 L 0 900 Z" fill="#bda8ec" fill-opacity="0.46"/>
+        <path d="M0 750 Q 400 700 800 755 T 1440 722 L 1440 900 L 0 900 Z" fill="#8dc5f8" fill-opacity="0.52"/>
       </svg>`;
   }
 }
@@ -584,7 +591,7 @@ function renderAll() {
   }
 }
 
-// Weather helper
+// Weather helpers
 function mapWmoCode(code) {
   if (code === 0) return { cond: 'Clear sky', icon: 'sun' };
   if (code <= 2) return { cond: 'Partly sunny', icon: 'cloud-sun' };
@@ -595,7 +602,16 @@ function mapWmoCode(code) {
   return { cond: 'Cloudy', icon: 'cloud' };
 }
 
-window.refreshLiveWeather = async () => {
+function maybeAutoFetchWeather() {
+  const city = getActiveCityName();
+  if (!city || city === 'Trip' || weatherLoading) return;
+  if (lastWeatherCity.toLowerCase() !== city.toLowerCase() || !weatherState.days.length) {
+    lastWeatherCity = city;
+    refreshLiveWeather(true);
+  }
+}
+
+window.refreshLiveWeather = async (silent = false) => {
   if (weatherLoading) return;
   weatherLoading = true;
   renderAll();
@@ -637,10 +653,11 @@ window.refreshLiveWeather = async () => {
       icon: curMap.icon,
       days: days.length ? days : []
     };
-    showToast(`Live weather updated for ${cityName}`);
+    lastWeatherCity = cityName;
+    if (!silent) showToast(`Live weather updated for ${cityName}`);
   } catch (err) {
     console.warn('Weather fetch failed:', err);
-    showToast('Could not fetch live weather', 'error');
+    if (!silent) showToast('Could not fetch live weather', 'error');
   } finally {
     weatherLoading = false;
     renderAll();
@@ -807,7 +824,7 @@ function renderTripPage() {
               </p>
             </div>
           </div>
-          <button onclick="refreshLiveWeather()" ${weatherLoading ? 'disabled' : ''} class="px-4 py-2 rounded-full text-xs font-bold text-indigo-950 bg-white hover:bg-sky-50 shadow-sm transition flex items-center gap-1.5 self-start sm:self-center ${weatherLoading ? 'opacity-60' : ''}">
+          <button onclick="refreshLiveWeather(false)" ${weatherLoading ? 'disabled' : ''} class="px-4 py-2 rounded-full text-xs font-bold text-indigo-950 bg-white hover:bg-sky-50 shadow-sm transition flex items-center gap-1.5 self-start sm:self-center ${weatherLoading ? 'opacity-60' : ''}">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5 ${weatherLoading ? 'animate-spin' : ''}"></i>
             <span>${weatherLoading ? t('refreshing') : t('refreshLive')}</span>
           </button>
@@ -832,7 +849,7 @@ function renderTripPage() {
               </div>
             `).join('')}
           </div>
-        ` : `<p class="text-xs text-indigo-100/80">Tap <strong>${t('refreshLive')}</strong> to load the 7-day forecast for ${escapeHtml(displayDest)}.</p>`}
+        ` : `<p class="text-xs text-indigo-100/80">${weatherLoading ? t('refreshing') : `Loading forecast for ${escapeHtml(displayDest)}...`}</p>`}
       </div>
 
       <div class="frosted-panel rounded-[28px] p-5 sm:p-7 space-y-5">
@@ -1760,6 +1777,7 @@ window.handleTripSwitch = (tripId) => {
   if (!tripId || tripId === currentTripId) return;
   currentTripId = tripId;
   dailyFilter = 'All';
+  lastWeatherCity = '';
   weatherState = JSON.parse(JSON.stringify(DEFAULT_WEATHER));
   localStorage.setItem(ACTIVE_TRIP_KEY, currentTripId);
   if (!IS_DEMO_MODE && db && auth && auth.currentUser) {
@@ -1769,6 +1787,7 @@ window.handleTripSwitch = (tripId) => {
     state = saved ? normalizeState(JSON.parse(saved)) : createEmptyTripData(tripId, tripId, '', '');
     renderTripSwitcher();
     renderAll();
+    maybeAutoFetchWeather();
   }
 };
 
@@ -1786,6 +1805,7 @@ window.openNewTripModal = () => {
     tripsList.push(newEntry);
     currentTripId = newId;
     dailyFilter = 'All';
+    lastWeatherCity = '';
     weatherState = JSON.parse(JSON.stringify(DEFAULT_WEATHER));
     localStorage.setItem(ACTIVE_TRIP_KEY, currentTripId);
     state = emptyData;
@@ -1797,6 +1817,7 @@ window.openNewTripModal = () => {
       localStorage.setItem(`${STORAGE_KEY}_${newId}`, JSON.stringify(emptyData));
       renderTripSwitcher();
       renderAll();
+      maybeAutoFetchWeather();
     }
     showToast(`Created: ${data.name}`);
   });
@@ -1816,10 +1837,16 @@ function attachTripListener(tripId) {
       updateSyncIndicator(t('synced'), 'emerald');
       renderTripSwitcher();
       renderAll();
+      maybeAutoFetchWeather();
       isRemoteUpdate = false;
     } else {
       tripDocRef.set(state)
-        .then(() => { updateSyncIndicator(t('synced'), 'emerald'); renderTripSwitcher(); renderAll(); })
+        .then(() => {
+          updateSyncIndicator(t('synced'), 'emerald');
+          renderTripSwitcher();
+          renderAll();
+          maybeAutoFetchWeather();
+        })
         .catch(err => console.error('Initial trip seed failed:', err));
     }
   }, (err) => {
@@ -1841,6 +1868,7 @@ function initFirebaseOrDemo() {
     updateSyncIndicator(t('preview'), 'emerald');
     renderTripSwitcher();
     switchTab('trip');
+    maybeAutoFetchWeather();
     return;
   }
 
