@@ -163,9 +163,9 @@ window.setAppLang = (lang) => {
 
 const TRIP_DAYS = [
   { key: '2027-01-11', label: 'Day 1 • Mon, Jan 11', short: 'Mon 11', subtitle: 'Arrival' },
-  { key: '2027-01-12', label: 'Day 2 • Tue, Jan 12', short: 'Tue 12', subtitle: 'Buda Castle & Danube' },
-  { key: '2027-01-13', label: 'Day 3 • Wed, Jan 13', short: 'Wed 13', subtitle: 'City Park & Spa' },
-  { key: '2027-01-14', label: 'Day 4 • Thu, Jan 14', short: 'Thu 14', subtitle: 'Pest & Culture' },
+  { key: '2027-01-12', label: 'Day 2 • Tue, Jan 12', short: 'Tue 12', subtitle: 'Day 2' },
+  { key: '2027-01-13', label: 'Day 3 • Wed, Jan 13', short: 'Wed 13', subtitle: 'Day 3' },
+  { key: '2027-01-14', label: 'Day 4 • Thu, Jan 14', short: 'Thu 14', subtitle: 'Day 4' },
   { key: '2027-01-15', label: 'Day 5 • Fri, Jan 15', short: 'Fri 15', subtitle: 'Departure' }
 ];
 
@@ -208,42 +208,7 @@ const DEFAULT_DATA = {
     destination: 'Budapest, Hungary',
     dateRange: 'January 11 – January 15, 2027'
   },
-  flights: [
-    {
-      id: 'fl_outbound',
-      type: 'Outbound',
-      airline: 'Ryanair',
-      flightNo: 'FRXXXX',
-      origin: 'Turin',
-      originCode: 'TRN',
-      destination: 'Budapest',
-      destCode: 'BUD',
-      date: '11/01/2027',
-      departure: '15:45',
-      arrival: '17:35',
-      bookingRef: 'XXXXXX',
-      passengers: 'Traveler 1 & Traveler 2',
-      checkedIn: false,
-      notes: ''
-    },
-    {
-      id: 'fl_return',
-      type: 'Return',
-      airline: 'Ryanair',
-      flightNo: 'FRXXXX',
-      origin: 'Budapest',
-      originCode: 'BUD',
-      destination: 'Turin',
-      destCode: 'TRN',
-      date: '15/01/2027',
-      departure: '20:25',
-      arrival: '22:15',
-      bookingRef: 'XXXXXX',
-      passengers: 'Traveler 1 & Traveler 2',
-      checkedIn: false,
-      notes: ''
-    }
-  ],
+  flights: [],
   parking: [],
   lounge: [],
   accommodation: [],
@@ -310,23 +275,16 @@ let packingFilter = 'All';
 let expenseChart = null;
 
 const DEFAULT_WEATHER = {
-  updated: 'Saved forecast',
-  currentTemp: 5,
-  feelsLike: 2,
-  condition: 'Light rain',
-  wind: '9 mph SW',
-  humidity: '89%',
-  rainChance: '35%',
-  icon: 'cloud-rain',
-  days: [
-    { day: 'Mon Dec 28', hi: 6, lo: 1, cond: 'Light rain', pop: '70% snow', icon: 'cloud-snow' },
-    { day: 'Tue Dec 29', hi: 9, lo: 5, cond: 'Mostly cloudy', pop: '15% rain', icon: 'cloud' },
-    { day: 'Wed Dec 30', hi: 8, lo: 3, cond: 'Cloudy', pop: '10% rain', icon: 'cloud' },
-    { day: 'Thu Dec 31', hi: 11, lo: 4, cond: 'Cloudy', pop: '60% rain', icon: 'cloud-rain' },
-    { day: 'Fri Jan 1', hi: 8, lo: 2, cond: 'Partly sunny', pop: '20% rain', icon: 'cloud-sun' },
-    { day: 'Sat Jan 2', hi: 7, lo: 2, cond: 'Light rain', pop: '40% rain', icon: 'cloud-rain' },
-    { day: 'Sun Jan 3', hi: 6, lo: 2, cond: 'Partly sunny', pop: '20% snow', icon: 'cloud-sun' }
-  ]
+  city: '',
+  updated: 'Tap Refresh live',
+  currentTemp: '—',
+  feelsLike: '—',
+  condition: 'Live forecast',
+  wind: '—',
+  humidity: '—',
+  rainChance: '—',
+  icon: 'cloud-sun',
+  days: []
 };
 let weatherState = JSON.parse(JSON.stringify(DEFAULT_WEATHER));
 let weatherLoading = false;
@@ -412,14 +370,40 @@ function getTotalExpenses() {
   return state.expenses.reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
 }
 
-function getFlightCountdownDetails() {
-  const target = new Date('2027-01-11T15:45:00+01:00');
-  const startRef = new Date('2026-12-28T00:00:00+01:00');
-  const now = new Date();
-  const diffMs = target - now;
+function parseFlightDate(dateStr, timeStr) {
+  if (!dateStr) return null;
+  let y, m, d;
+  if (dateStr.includes('/')) {
+    const parts = dateStr.split('/').map(Number);
+    if (parts.length !== 3) return null;
+    [d, m, y] = parts;
+  } else if (dateStr.includes('-')) {
+    const parts = dateStr.split('-').map(Number);
+    if (parts.length !== 3) return null;
+    [y, m, d] = parts;
+  } else {
+    return null;
+  }
+  let hh = 12, mm = 0;
+  if (timeStr && timeStr.includes(':')) {
+    [hh, mm] = timeStr.split(':').map(Number);
+  }
+  return new Date(y, m - 1, d, hh || 0, mm || 0);
+}
 
-  if (diffMs <= 0) {
-    return { days: 0, hours: 0, subLabel: 'Jan 11, 2027 • 15:45', progress: 100 };
+function getFlightCountdownDetails() {
+  const outbound = state.flights && state.flights.length ? state.flights[0] : null;
+  const target = outbound ? parseFlightDate(outbound.date, outbound.departure) : null;
+  const startRef = new Date('2026-12-28T00:00:00');
+  const now = new Date();
+  const diffMs = target ? (target - now) : 0;
+
+  const subLabel = target
+    ? target.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + (outbound && outbound.departure ? ` • ${outbound.departure}` : '')
+    : 'Set flight date';
+
+  if (!target || diffMs <= 0) {
+    return { days: 0, hours: 0, subLabel, progress: target ? 100 : 0 };
   }
 
   const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
@@ -431,7 +415,66 @@ function getFlightCountdownDetails() {
   const rawPct = totalSpan > 0 ? (elapsed / totalSpan) * 100 : 8;
   const progress = Math.min(94, Math.max(8, Math.round(rawPct)));
 
-  return { days, hours, subLabel: 'Jan 11, 2027 • 15:45', progress };
+  return { days, hours, subLabel, progress };
+}
+
+function getActiveCityName() {
+  const activeTripMeta = tripsList.find(tr => tr.id === currentTripId);
+  if (activeTripMeta && activeTripMeta.city) return activeTripMeta.city;
+  return (state.trip && state.trip.destination) ? state.trip.destination.split(',')[0].trim() : 'Trip';
+}
+
+function renderCityBackground() {
+  const el = document.getElementById('bg-city');
+  if (!el) return;
+  const city = getActiveCityName().toLowerCase();
+
+  if (city.includes('budapest')) {
+    el.innerHTML = `
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="1060" cy="240" r="76" fill="#fffaf0" fill-opacity="0.72"/>
+        <path d="M0 730 Q 220 540 480 640 T 980 630 T 1440 570 L 1440 900 L 0 900 Z" fill="#d8ccf2" fill-opacity="0.45"/>
+        <g fill="#cbbde8" fill-opacity="0.62">
+          <rect x="860" y="655" width="430" height="75" rx="6"/>
+          <path d="M1015 655 Q1075 510 1135 655 Z"/>
+          <rect x="1068" y="500" width="14" height="32" rx="4"/>
+          <polygon points="885,655 897,595 909,655"/>
+          <polygon points="945,655 959,570 973,655"/>
+          <polygon points="1177,655 1191,570 1205,655"/>
+          <polygon points="1241,655 1253,595 1265,655"/>
+        </g>
+        <path d="M0 730 Q360 715 720 735 T1440 725 L 1440 900 L 0 900 Z" fill="#c2e0fb" fill-opacity="0.5"/>
+      </svg>`;
+  } else if (city.includes('barcelona')) {
+    el.innerHTML = `
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="1100" cy="210" r="95" fill="#fde3a7" fill-opacity="0.55"/>
+        <circle cx="1100" cy="210" r="56" fill="#fffaf0" fill-opacity="0.8"/>
+        <path d="M0 730 Q 260 560 580 680 T 1180 660 T 1440 600 L 1440 900 L 0 900 Z" fill="#f9d8e0" fill-opacity="0.45"/>
+        <g fill="#d9cef2" fill-opacity="0.72">
+          <rect x="860" y="640" width="220" height="100" rx="8"/>
+          <polygon points="885,640 902,485 919,640"/>
+          <polygon points="920,640 940,430 960,640"/>
+          <polygon points="955,640 978,365 1001,640"/>
+          <polygon points="996,640 1018,430 1040,640"/>
+          <polygon points="1032,640 1048,490 1064,640"/>
+          <circle cx="978" cy="358" r="7" fill="#fffaf0"/>
+        </g>
+        <path d="M0 740 Q360 715 720 745 T1440 725 L 1440 900 L 0 900 Z" fill="#b9dcfb" fill-opacity="0.52"/>
+        <g stroke="#ffffff" stroke-opacity="0.6" stroke-width="2.5" stroke-linecap="round">
+          <path d="M180 790 Q240 780 300 790"/>
+          <path d="M560 815 Q630 805 700 815"/>
+          <path d="M980 795 Q1050 785 1120 795"/>
+        </g>
+      </svg>`;
+  } else {
+    el.innerHTML = `
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="1080" cy="230" r="80" fill="#fde3a7" fill-opacity="0.5"/>
+        <path d="M0 740 Q 320 550 640 690 T 1280 620 L 1440 660 L 1440 900 L 0 900 Z" fill="#d8ccf2" fill-opacity="0.42"/>
+        <path d="M0 760 Q 400 710 800 760 T 1440 730 L 1440 900 L 0 900 Z" fill="#c2e0fb" fill-opacity="0.45"/>
+      </svg>`;
+  }
 }
 
 function showToast(msg, type = 'success') {
@@ -514,9 +557,6 @@ function switchTab(tab) {
   document.querySelectorAll('.page-section').forEach(sec => {
     sec.classList.toggle('active', sec.id === `page-${tab}`);
   });
-  document.querySelectorAll('.bg-layer').forEach(bg => {
-    bg.classList.toggle('active', bg.id === `bg-${tab}`);
-  });
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebar-overlay');
   if (sidebar && overlay) {
@@ -529,6 +569,7 @@ function switchTab(tab) {
 window.switchTab = switchTab;
 
 function renderAll() {
+  renderCityBackground();
   renderTripPage();
   renderDailyPlanPage();
   renderFlightsPage();
@@ -558,8 +599,12 @@ window.refreshLiveWeather = async () => {
   if (weatherLoading) return;
   weatherLoading = true;
   renderAll();
+  const cityName = getActiveCityName();
   try {
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=47.4979&longitude=19.0402&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=mph&timezone=Europe%2FBudapest';
+    const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1`);
+    const geoData = await geoRes.json();
+    const loc = (geoData.results && geoData.results[0]) ? geoData.results[0] : { latitude: 47.4979, longitude: 19.0402 };
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=mph&timezone=auto`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('Network response not ok');
     const data = await res.json();
@@ -573,29 +618,29 @@ window.refreshLiveWeather = async () => {
       const pop = (daily.precipitation_probability_max || [])[idx];
       return {
         day: label,
-        hi: Math.round((daily.temperature_2m_max || [])[idx] ?? 6),
-        lo: Math.round((daily.temperature_2m_min || [])[idx] ?? 2),
+        hi: Math.round((daily.temperature_2m_max || [])[idx] ?? 12),
+        lo: Math.round((daily.temperature_2m_min || [])[idx] ?? 6),
         cond: m.cond,
         pop: pop !== undefined ? `${pop}% precip` : '—',
         icon: m.icon
       };
     });
     weatherState = {
-      updated: 'Live from Open-Meteo',
-      currentTemp: Math.round(cur.temperature_2m ?? 5),
-      feelsLike: Math.round(cur.apparent_temperature ?? 2),
+      city: cityName,
+      updated: `Live • ${cityName}`,
+      currentTemp: Math.round(cur.temperature_2m ?? 12),
+      feelsLike: Math.round(cur.apparent_temperature ?? 11),
       condition: curMap.cond,
       wind: `${Math.round(cur.wind_speed_10m ?? 9)} mph`,
-      humidity: `${Math.round(cur.relative_humidity_2m ?? 89)}%`,
-      rainChance: days.length ? days[0].pop : '35%',
+      humidity: `${Math.round(cur.relative_humidity_2m ?? 60)}%`,
+      rainChance: days.length ? days[0].pop : '10%',
       icon: curMap.icon,
-      days: days.length ? days : DEFAULT_WEATHER.days
+      days: days.length ? days : []
     };
-    showToast('Live weather updated');
+    showToast(`Live weather updated for ${cityName}`);
   } catch (err) {
     console.warn('Weather fetch failed:', err);
-    weatherState = JSON.parse(JSON.stringify(DEFAULT_WEATHER));
-    showToast('Using saved forecast');
+    showToast('Could not fetch live weather', 'error');
   } finally {
     weatherLoading = false;
     renderAll();
@@ -608,7 +653,7 @@ window.refreshLiveWeather = async () => {
 function renderTripPage() {
   const container = document.getElementById('page-trip');
   const activeTripMeta = tripsList.find(t => t.id === currentTripId);
-  const displayDest = (activeTripMeta && activeTripMeta.city) ? activeTripMeta.city : (state.trip?.destination || 'Trip');
+  const displayDest = getActiveCityName();
   const displayDates = (activeTripMeta && activeTripMeta.dateRange) ? activeTripMeta.dateRange : (state.trip?.dateRange || '');
   const totalSpent = getTotalExpenses();
   const placesCount = state.placesToSee.length;
@@ -752,12 +797,13 @@ function renderTripPage() {
               <i data-lucide="${weatherState.icon}" class="w-7 h-7"></i>
             </div>
             <div>
+              <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-sky-200 mb-0.5">${escapeHtml(displayDest)}</p>
               <div class="flex items-baseline gap-2.5 ltr-keep">
-                <span class="text-4xl font-extrabold tracking-tight text-white">${weatherState.currentTemp}°C</span>
+                <span class="text-4xl font-extrabold tracking-tight text-white">${weatherState.currentTemp === '—' ? '—' : `${weatherState.currentTemp}°C`}</span>
                 <span class="text-sm font-semibold text-sky-100">${escapeHtml(weatherState.condition)}</span>
               </div>
               <p class="text-xs text-indigo-100/85 mt-0.5 font-medium ltr-keep">
-                Feels ${weatherState.feelsLike}°C • ${escapeHtml(weatherState.wind)} • ${escapeHtml(weatherState.humidity)} • ${escapeHtml(weatherState.rainChance)}
+                Feels ${weatherState.feelsLike === '—' ? '—' : `${weatherState.feelsLike}°C`} • ${escapeHtml(weatherState.wind)} • ${escapeHtml(weatherState.humidity)} • ${escapeHtml(weatherState.rainChance)}
               </p>
             </div>
           </div>
@@ -767,24 +813,26 @@ function renderTripPage() {
           </button>
         </div>
 
-        <div class="flex gap-2.5 overflow-x-auto pb-1 ltr-keep">
-          ${weatherState.days.map(d => `
-            <div class="weather-day-pill rounded-2xl p-3.5 min-w-[132px] flex-1 flex flex-col justify-between gap-2">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[11px] font-semibold text-white whitespace-nowrap">${escapeHtml(d.day)}</span>
-                <i data-lucide="${d.icon}" class="w-4 h-4 text-sky-200 shrink-0"></i>
+        ${weatherState.days.length ? `
+          <div class="flex gap-2.5 overflow-x-auto pb-1 ltr-keep">
+            ${weatherState.days.map(d => `
+              <div class="weather-day-pill rounded-2xl p-3.5 min-w-[132px] flex-1 flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[11px] font-semibold text-white whitespace-nowrap">${escapeHtml(d.day)}</span>
+                  <i data-lucide="${d.icon}" class="w-4 h-4 text-sky-200 shrink-0"></i>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-xl font-bold text-white">${d.hi}°</span>
+                  <span class="text-xs font-medium text-indigo-200/85">/ ${d.lo}°</span>
+                </div>
+                <div>
+                  <p class="text-[11px] font-semibold text-white/95 truncate">${escapeHtml(d.cond)}</p>
+                  <p class="text-[10px] font-medium text-sky-200/90 mt-0.5">${escapeHtml(d.pop)}</p>
+                </div>
               </div>
-              <div class="flex items-baseline gap-1.5">
-                <span class="text-xl font-bold text-white">${d.hi}°</span>
-                <span class="text-xs font-medium text-indigo-200/85">/ ${d.lo}°</span>
-              </div>
-              <div>
-                <p class="text-[11px] font-semibold text-white/95 truncate">${escapeHtml(d.cond)}</p>
-                <p class="text-[10px] font-medium text-sky-200/90 mt-0.5">${escapeHtml(d.pop)}</p>
-              </div>
-            </div>
-          `).join('')}
-        </div>
+            `).join('')}
+          </div>
+        ` : `<p class="text-xs text-indigo-100/80">Tap <strong>${t('refreshLive')}</strong> to load the 7-day forecast for ${escapeHtml(displayDest)}.</p>`}
       </div>
 
       <div class="frosted-panel rounded-[28px] p-5 sm:p-7 space-y-5">
@@ -823,19 +871,49 @@ function renderTripPage() {
 }
 
 // =========================================================================
-// PAGE 2: DAILY PLAN
+// PAGE 2: DAILY PLAN (DYNAMIC DATES FROM FLIGHTS)
 // =========================================================================
+function getActiveTripDays() {
+  const outbound = state.flights && state.flights.length ? state.flights[0] : null;
+  const ret = state.flights && state.flights.length > 1 ? state.flights[state.flights.length - 1] : null;
+
+  const start = outbound ? parseFlightDate(outbound.date, '00:00') : null;
+  const end = ret ? parseFlightDate(ret.date, '00:00') : null;
+
+  if (start && end && end >= start) {
+    const days = [];
+    const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    const last = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+    let i = 1;
+    while (cur <= last && i <= 30) {
+      const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+      const short = cur.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
+      const longDate = cur.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      const subtitle = i === 1 ? 'Arrival' : (cur.getTime() === last.getTime() ? 'Departure' : `Day ${i}`);
+      days.push({ key: iso, label: `Day ${i} • ${longDate}`, short, subtitle });
+      cur.setDate(cur.getDate() + 1);
+      i++;
+    }
+    return days;
+  }
+  return TRIP_DAYS;
+}
+
 function renderDailyPlanPage() {
   const container = document.getElementById('page-daily');
   if (!container) return;
   if (!Array.isArray(state.dailyPlan)) state.dailyPlan = [];
-  const visibleDays = dailyFilter === 'All' ? TRIP_DAYS : TRIP_DAYS.filter(d => d.key === dailyFilter);
+  const activeDays = getActiveTripDays();
+  if (dailyFilter !== 'All' && !activeDays.some(d => d.key === dailyFilter)) {
+    dailyFilter = 'All';
+  }
+  const visibleDays = dailyFilter === 'All' ? activeDays : activeDays.filter(d => d.key === dailyFilter);
 
   container.innerHTML = `
     <div class="space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
         <h2 class="text-4xl font-bold text-[#272242]">${t('daily')}</h2>
-        <button onclick="addDailyItem('${dailyFilter === 'All' ? TRIP_DAYS[0].key : dailyFilter}')" class="px-5 py-2.5 rounded-full bg-[#272242] hover:bg-[#3a335f] text-white text-xs font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
+        <button onclick="addDailyItem('${dailyFilter === 'All' ? activeDays[0].key : dailyFilter}')" class="px-5 py-2.5 rounded-full bg-[#272242] hover:bg-[#3a335f] text-white text-xs font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
           <i data-lucide="plus" class="w-4 h-4"></i> ${t('addActivity')}
         </button>
       </div>
@@ -844,7 +922,7 @@ function renderDailyPlanPage() {
         <button onclick="setDailyFilter('All')" class="px-4 py-2 rounded-full text-xs font-semibold transition ${dailyFilter === 'All' ? 'bg-[#272242] text-white shadow-sm' : 'frosted-pill text-[#5e587a] hover:bg-white'}">
           ${t('allDays')} (${state.dailyPlan.length})
         </button>
-        ${TRIP_DAYS.map(d => {
+        ${activeDays.map(d => {
           const count = state.dailyPlan.filter(i => i.day === d.key).length;
           return `<button onclick="setDailyFilter('${d.key}')" class="px-4 py-2 rounded-full text-xs font-semibold transition ${dailyFilter === d.key ? 'bg-[#272242] text-white shadow-sm' : 'frosted-pill text-[#5e587a] hover:bg-white'}">${escapeHtml(d.short)} (${count})</button>`;
         }).join('')}
@@ -895,15 +973,16 @@ function renderDailyPlanPage() {
 
 window.setDailyFilter = (k) => { dailyFilter = k; renderAll(); };
 window.addDailyItem = (defaultDayKey) => {
-  const dayOptions = TRIP_DAYS.map(d => d.label);
-  const currentDay = TRIP_DAYS.find(d => d.key === defaultDayKey) || TRIP_DAYS[0];
+  const activeDays = getActiveTripDays();
+  const dayOptions = activeDays.map(d => d.label);
+  const currentDay = activeDays.find(d => d.key === defaultDayKey) || activeDays[0];
   openModal(t('addActivity'), [
     { name: 'dayLabel', label: 'Day', type: 'select', options: dayOptions, value: currentDay.label },
     { name: 'time', label: 'Time Slot', placeholder: '09:00 / Morning / Evening' },
     { name: 'title', label: 'Title', required: true },
     { name: 'details', label: 'Details', type: 'textarea', rows: 4 }
   ], (data) => {
-    const chosen = TRIP_DAYS.find(d => d.label === data.dayLabel) || TRIP_DAYS[0];
+    const chosen = activeDays.find(d => d.label === data.dayLabel) || activeDays[0];
     state.dailyPlan.push({ id: generateId('day'), day: chosen.key, time: data.time, title: data.title, details: data.details, done: false });
     saveState('Saved');
     renderAll();
@@ -916,15 +995,16 @@ window.toggleDailyItem = (id) => {
 window.editDailyItem = (id) => {
   const item = state.dailyPlan.find(x => x.id === id);
   if (!item) return;
-  const dayOptions = TRIP_DAYS.map(d => d.label);
-  const currentDay = TRIP_DAYS.find(d => d.key === item.day) || TRIP_DAYS[0];
+  const activeDays = getActiveTripDays();
+  const dayOptions = activeDays.map(d => d.label);
+  const currentDay = activeDays.find(d => d.key === item.day) || activeDays[0];
   openModal(t('edit'), [
     { name: 'dayLabel', label: 'Day', type: 'select', options: dayOptions, value: currentDay.label },
     { name: 'time', label: 'Time Slot', value: item.time },
     { name: 'title', label: 'Title', value: item.title, required: true },
     { name: 'details', label: 'Details', type: 'textarea', rows: 4, value: item.details }
   ], (data) => {
-    const chosen = TRIP_DAYS.find(d => d.label === data.dayLabel) || TRIP_DAYS[0];
+    const chosen = activeDays.find(d => d.label === data.dayLabel) || activeDays[0];
     Object.assign(item, { day: chosen.key, time: data.time, title: data.title, details: data.details });
     saveState('Updated');
     renderAll();
@@ -1067,9 +1147,9 @@ window.addFlight = () => openModal(t('addFlight'), [
   { name: 'originCode', label: 'Origin Code', required: true },
   { name: 'destination', label: 'Destination City', required: true },
   { name: 'destCode', label: 'Destination Code', required: true },
-  { name: 'date', label: 'Date', required: true },
-  { name: 'departure', label: 'Departure Time', required: true },
-  { name: 'arrival', label: 'Arrival Time', required: true },
+  { name: 'date', label: 'Date (DD/MM/YYYY)', required: true },
+  { name: 'departure', label: 'Departure Time (HH:MM)', required: true },
+  { name: 'arrival', label: 'Arrival Time (HH:MM)', required: true },
   { name: 'bookingRef', label: 'Booking Ref', required: true },
   { name: 'passengers', label: 'Passengers', required: true },
   { name: 'notes', label: 'Notes', type: 'textarea' }
@@ -1085,9 +1165,9 @@ window.editFlight = (id) => {
     { name: 'originCode', label: 'Origin Code', value: fl.originCode, required: true },
     { name: 'destination', label: 'Destination City', value: fl.destination, required: true },
     { name: 'destCode', label: 'Destination Code', value: fl.destCode, required: true },
-    { name: 'date', label: 'Date', value: fl.date, required: true },
-    { name: 'departure', label: 'Departure Time', value: fl.departure, required: true },
-    { name: 'arrival', label: 'Arrival Time', value: fl.arrival, required: true },
+    { name: 'date', label: 'Date (DD/MM/YYYY)', value: fl.date, required: true },
+    { name: 'departure', label: 'Departure Time (HH:MM)', value: fl.departure, required: true },
+    { name: 'arrival', label: 'Arrival Time (HH:MM)', value: fl.arrival, required: true },
     { name: 'bookingRef', label: 'Booking Ref', value: fl.bookingRef, required: true },
     { name: 'passengers', label: 'Passengers', value: fl.passengers, required: true },
     { name: 'notes', label: 'Notes', type: 'textarea', value: fl.notes }
@@ -1679,6 +1759,8 @@ function renderTripSwitcher() {
 window.handleTripSwitch = (tripId) => {
   if (!tripId || tripId === currentTripId) return;
   currentTripId = tripId;
+  dailyFilter = 'All';
+  weatherState = JSON.parse(JSON.stringify(DEFAULT_WEATHER));
   localStorage.setItem(ACTIVE_TRIP_KEY, currentTripId);
   if (!IS_DEMO_MODE && db && auth && auth.currentUser) {
     attachTripListener(currentTripId);
@@ -1703,6 +1785,8 @@ window.openNewTripModal = () => {
     const emptyData = createEmptyTripData(data.name, data.city, data.year, data.dateRange);
     tripsList.push(newEntry);
     currentTripId = newId;
+    dailyFilter = 'All';
+    weatherState = JSON.parse(JSON.stringify(DEFAULT_WEATHER));
     localStorage.setItem(ACTIVE_TRIP_KEY, currentTripId);
     state = emptyData;
     if (!IS_DEMO_MODE && db && auth && auth.currentUser) {
