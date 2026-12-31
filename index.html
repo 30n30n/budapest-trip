@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 Budapest • Sina & Mercedes</title>
+  <title>2027 Travel Planner • Sina & Mercedes</title>
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" type="image/png" href="icon.png">
-  <meta name="apple-mobile-web-app-title" content="Budapest">
+  <meta name="apple-mobile-web-app-title" content="Travel">
   <meta name="apple-mobile-web-app-capable" content="yes">
 
   <!-- iOS Home Screen / Web App Meta Tags -->
@@ -48,6 +48,9 @@
 </head>
 <body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden relative">
 
+  <!-- Dynamic City Background Illustration -->
+  <div id="bg-city" class="bg-layer active" aria-hidden="true"></div>
+
   <!-- FIREBASE EMAIL/PASSWORD LOGIN OVERLAY -->
   <div id="auth-overlay" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
     <div class="frosted-panel rounded-[32px] w-full max-w-sm p-7 sm:p-8 text-center space-y-6">
@@ -55,7 +58,7 @@
         <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center mx-auto mb-4 shadow-md">
           <i data-lucide="compass" class="w-7 h-7"></i>
         </div>
-        <h2 class="text-3xl font-bold text-[#272242] tracking-tight">2027 Budapest</h2>
+        <h2 class="text-3xl font-bold text-[#272242] tracking-tight">2027 Travel</h2>
         <p class="text-xs text-[#6e688a] mt-1 font-medium">Sign in to access Sina & Mercedes's planner</p>
       </div>
       <form id="auth-form" class="space-y-3.5 text-start">
